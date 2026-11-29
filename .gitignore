@@ -43,3 +43,5 @@ next-env.d.ts
 
 # Graphify local output & AST cache
 graphify-out/
+
+.logs
