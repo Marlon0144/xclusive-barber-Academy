@@ -374,6 +374,17 @@ animated close), `cyberPanelIn`, `cyberResultIn`, `cyberSliderHint`,
 track). The `prefers-reduced-motion` block collapses distances to 0 and
 replaces transform animations with `cyberFadeIn`, keeping color/opacity.
 
+**Phase 3 (2026-11-29):** `.cyber-enter` adds a staggered, one-time hero
+entrance via `scrollFadeInUp` + `--reveal-delay` (0/60/140/220 ms blocks).
+`ScrollProgress` (`components/landing/ScrollProgress.tsx`) renders a fixed
+2px `cyber-hairline` progress bar updated via rAF. `.cyber-reveal` +
+`RevealIn` provide a mobile-first scroll-triggered reveal (Intersection-
+Observer → `.is-visible`) used by the closing CTA. `@view-transition { navigation: auto }` enables cross-document page transitions (ES/EN
+language switch) as progressive enhancement. The `MobileStickyCta` adopts
+cyber styling on the landing (`/`, `/en`) while keeping gold elsewhere.
+`ProgramSelector` gains a format chip (`t.formatBadge`, "Online +
+Presencial" / "Online + In-Person").
+
 ### Component library
 
 The UI kit follows the Shadcn/UI pattern (Radix primitives + CVA

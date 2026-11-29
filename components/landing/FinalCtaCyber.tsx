@@ -1,6 +1,7 @@
 import { getServerDictionary } from '@/lib/i18n/server'
 import { cyberButtonClass } from '@/lib/landing/ui'
 import ApplicationCta from '@/components/landing/ApplicationCta'
+import RevealIn from '@/components/landing/RevealIn'
 
 /** Cierre de la landing: un único siguiente paso, sin ruido (REQ-FUNC-006). */
 export default async function FinalCtaCyber() {
@@ -8,7 +9,7 @@ export default async function FinalCtaCyber() {
 
   return (
     <section className="relative isolate overflow-hidden border-t border-cyber-border bg-cyber-bg py-24 sm:py-32">
-      <div className="relative mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
+      <RevealIn className="relative mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
         <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-accent">
           {t.eyebrow}
         </p>
@@ -25,7 +26,7 @@ export default async function FinalCtaCyber() {
             {t.secondary}
           </a>
         </div>
-      </div>
+      </RevealIn>
     </section>
   )
 }

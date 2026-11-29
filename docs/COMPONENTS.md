@@ -352,18 +352,21 @@ The page shell is RSC; interactivity is isolated in small client islands.
 | `ApplicationModalProvider` | Client | Owns the modal state; mounts `ApplicationModal` only while open (resets `useActionState`) |
 | `ApplicationModal` | Client | Accessible dialog (`role="dialog"`, focus trap, Escape, `type="tel"`), calls `captureApplicationLead`; animated close (state `closing` → `onClose`), submit preserves layout with in-place spinner |
 | `ApplicationCta` | Client | Reusable CTA that opens the modal, optionally preselecting a program |
-| `HeroSection` | RSC | Hero, CSS-only grid/glow background and `LiveStatusBadge` |
+| `HeroSection` | RSC | Hero, CSS-only grid/glow background and `LiveStatusBadge`; one-time staggered entrance via `.cyber-enter` + `--reveal-delay` |
 | `LiveStatusBadge` | RSC | Live cohort badge fed by `LANDING_CONFIG` |
 | `RoiCalculator` | Client | Three range sliders + pure ROI math (`lib/landing/roi.ts`); `--range-progress` fill, `tabular-nums`, single `sr-only` `aria-live` announcement on pointer/keyboard commit (no count-per-tick) |
 | `SkillTree` | Client | Four-level curriculum tabs with arrow/Home/End navigation + sliding tab indicator (`useTabIndicator`) |
-| `BentoGrid` | RSC | Bento layout wrapping `ProgramSelector`, `MentoringAgenda`, `BeforeAfterSlider`, `StarterQuiz` and the workshop card |
-| `ProgramSelector` | Client | Modality toggle (morning/evening) with `aria-pressed`; animated detail panel |
-| `MentoringAgenda` | Client | Mock mentoring slot agenda from `MENTORING_SLOTS` |
-| `BeforeAfterSlider` | Client | Pointer + keyboard before/after comparator (`role="slider"`), `--pos` via ref (no re-render per frame), one-shot discovery hint |
-| `StarterQuiz` | Client | Deterministic two-question quiz (`lib/landing/quiz.ts`), animated `scaleX` progress bar |
+| `BentoGrid` | RSC | Bento layout con jerarquía editorial (SRS004): grid `lg:grid-cols-6`, reveal staggered por scroll (`RevealIn` + `bentoStaggerClass`), diferenciación por `bentoCardClass(variant)` |
+| `ProgramSelector` | Client | Modality toggle (morning/evening) con `aria-pressed`; `CountUp` animado en métricas (80% prác./20% teor.) con reduced-motion; badges con íconos Lucide |
+| `MentoringAgenda` | Client | Mock mentoring slot agenda from `MENTORING_SLOTS`; pulso `scale(1.03)` en slots disponibles |
+| `BeforeAfterSlider` | Client | Pointer + keyboard before/after comparator (`role="slider"`), `--pos` via ref (no re-render per frame), one-shot discovery hint, handle `GripHorizontal` con hover scale |
+| `StarterQuiz` | Client | Deterministic two-question quiz (`lib/landing/quiz.ts`), animated `scaleX` progress bar, badge con ícono `HelpCircle` |
+| `WorkshopCard` | Client | Barber Business Workshop interactivo (SRS004 req024): toggle "Ver beneficios" expansible (`aria-expanded`/`aria-controls`), CTA contextual `secondary→primary` en hover de tarjeta, badge `TrendingUp` |
 | `FounderTimeline` | Client | "Melbourne Blueprint" phase tabs + sliding indicator |
 | `useTabIndicator` | Hook | `components/landing/useTabIndicator.ts` — measures the active tab (ResizeObserver) and returns `translateX/scaleX` for the indicator |
-| `FinalCtaCyber` | RSC | Closing CTA |
+| `FinalCtaCyber` | RSC | Closing CTA, wrapped in `RevealIn` for scroll-triggered entrance |
+| `ScrollProgress` | Client | Fixed-top 2px emerald hairline (`scaleX` by scroll progress, rAF) |
+| `RevealIn` | Client | Generic scroll reveal (IntersectionObserver + `.cyber-reveal`/`.is-visible`) |
 | `SafeImage` | Client | `next/image` wrapper with graceful fallback (`onError`) |
 
 **Design:** Cyber-Editorial tokens (`--cyber-*`) with emerald accent and
@@ -470,7 +473,7 @@ a single route.
 | Component | Type | Notes |
 |-----------|------|-------|
 | `SiteFooter` (`components/SiteFooter.tsx`) | Client | Public footer: programs, pillar/guide/PT links, address, contact. Only on public marketing paths |
-| `MobileStickyCta` (`components/MobileStickyCta.tsx`) | Client | Fixed bottom "Apply now" + WhatsApp bar below `lg`; hidden on the form and thank-you pages |
+| `MobileStickyCta` (`components/MobileStickyCta.tsx`) | Client | Fixed bottom "Apply now" + WhatsApp bar below `lg`; cyber-styled on `/` and `/en`, gold on other marketing pages; hidden on the form and thank-you pages |
 | `DifferentiatorsBar` (`components/landing/`) | RSC/presentational | The five differentiators, es/en, under the intro of home, program and pillar pages |
 | `ContentPage` (`components/content/`) | RSC | Renders pillar/guide pages from a `PageContent` object (H1, sections, program table, FAQ + JSON-LD, CTA) |
 | `JsonLd` (`components/seo/`) | RSC | Safe `<script type="application/ld+json">` |

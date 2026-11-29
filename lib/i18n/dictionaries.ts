@@ -424,6 +424,7 @@ export const dictionaries = {
             'Un programa para cada etapa: desde tu primera experiencia hasta la mentoría elite.',
           program: {
             badge: 'PROGRAMA PRINCIPAL',
+            formatBadge: 'ONLINE + PRESENCIAL',
             title: 'Programa Profesional 12 Semanas',
             description:
               'De cero a barbero profesional con práctica intensiva y clientes reales.',
@@ -502,7 +503,11 @@ export const dictionaries = {
             title: 'Barber Business Workshop',
             description:
               'Clientes, precios y marca personal para vivir de la barbería.',
+            shortDescription:
+              'Aprende a vivir de la barbería: clientes, precios y marca.',
             bullets: ['Atraer clientes', 'Subir tus precios', 'Construir marca personal'],
+            toggleShow: 'Ver beneficios',
+            toggleHide: 'Ocultar beneficios',
             cta: 'RESERVAR CUPO',
           },
         },
@@ -1426,6 +1431,7 @@ export const dictionaries = {
             'One program for every stage: from your first experience to elite mentoring.',
           program: {
             badge: 'CORE PROGRAM',
+            formatBadge: 'ONLINE + IN-PERSON',
             title: 'Professional Program · 12 Weeks',
             description:
               'From zero to professional barber with intensive practice and real clients.',
@@ -1503,7 +1509,10 @@ export const dictionaries = {
             badge: 'BUSINESS',
             title: 'Barber Business Workshop',
             description: 'Clients, pricing and personal brand to make a living from barbering.',
+            shortDescription: 'Learn to earn from barbering: clients, pricing and brand.',
             bullets: ['Attract clients', 'Raise your prices', 'Build a personal brand'],
+            toggleShow: 'View benefits',
+            toggleHide: 'Hide benefits',
             cta: 'RESERVE A SPOT',
           },
         },

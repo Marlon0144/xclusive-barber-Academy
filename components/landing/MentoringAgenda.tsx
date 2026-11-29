@@ -5,10 +5,11 @@ import { MENTORING_SLOTS } from '@/lib/landing/config'
 import ApplicationCta from '@/components/landing/ApplicationCta'
 import { useApplicationModal } from '@/components/landing/ApplicationModalProvider'
 import { cn } from '@/lib/utils'
+import { User } from 'lucide-react'
 
 /**
  * Tarjeta 2 del Bento: agenda simulada de la Mentoría Elite
- * (SRS003 REQ-FUNC-004). Los estados se comunican con texto, no solo color.
+ * (SRS004 REQ-FUNC-009, req023). Los estados se comunican con texto, no solo color.
  */
 export default function MentoringAgenda() {
   const { dictionary } = useLanguage()
@@ -17,7 +18,8 @@ export default function MentoringAgenda() {
 
   return (
     <div className="flex h-full flex-col">
-      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+      <span className="flex w-fit items-center gap-1.5 rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+        <User aria-hidden className="h-4 w-4" strokeWidth={2} />
         {t.badge}
       </span>
 
@@ -40,7 +42,7 @@ export default function MentoringAgenda() {
                 className={cn(
                   'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left transition-[color,border-color,background-color,scale] duration-[var(--dur-2)] ease-[var(--curva-estandar)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
                   available
-                    ? 'border-cyber-border text-cyber-text hover:border-cyber-accent hover:text-cyber-accent active:scale-[0.98]'
+                    ? 'border-cyber-border text-cyber-text hover:scale-[1.03] hover:border-cyber-accent hover:text-cyber-accent active:scale-[0.98]'
                     : 'cursor-not-allowed border-cyber-border/60 text-cyber-muted/70',
                 )}
               >

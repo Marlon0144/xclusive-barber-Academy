@@ -6,6 +6,7 @@ import SkillTree from "@/components/landing/SkillTree";
 import BentoGrid from "@/components/landing/BentoGrid";
 import FounderTimeline from "@/components/landing/FounderTimeline";
 import FinalCtaCyber from "@/components/landing/FinalCtaCyber";
+import ScrollProgress from "@/components/landing/ScrollProgress";
 import { buildPageMetadata } from "@/lib/seo/page-meta";
 
 export const metadata: Metadata = buildPageMetadata("/");
@@ -19,6 +20,7 @@ export const metadata: Metadata = buildPageMetadata("/");
 export default function Home() {
   return (
     <ApplicationModalProvider>
+      <ScrollProgress />
       <div className="cyber-shell flex min-h-screen flex-col overflow-x-hidden bg-cyber-bg text-cyber-text">
         <HeroSection />
         <RoiCalculator />

@@ -1,5 +1,5 @@
 # PROJECT_CONTEXT.md
-> **Última actualización:** 2026-11-29 — SRS003 implementado: landing Cyber-Editorial + modal de aplicación directa (`captureApplicationLead`) + polish de UI (tipografía, radios, decoración) + sistema de motion (fases 0–2)
+> **Última actualización:** 2026-11-29 — SRS004 implementado: refactor de la sección "Programas y Resultados" (Bento Grid v2) con jerarquía editorial, staggered reveal, diferenciación visual por tarjeta, WorkshopCard interactiva y micro-interacciones (contador, íconos Lucide)
 
 ## 1. Project Identity
 **Nombre:** Xclusive Barber Academy (LMS)
@@ -227,10 +227,34 @@ colapsa distancias y conserva solo fundidos/color.
 server sirve `/` y `/en` con 200. `@media (hover:hover)` y los `var()` de
 duración/curva compilados correctamente en el CSS de salida.
 
-**Fase 3 pendiente** (se pospone hasta probar 0–2): entrada one-time del hero,
-barrido de descubrimiento del before/after (ya tiene hint), índice de sección/
-hairline de scroll, chip "Online" (requiere copy/i18n), reveal del cierre, sticky
-CTA móvil y View Transition ES/EN.
+### ✅ Fase 3 — Motion avanzado y polish de navegación (2026-11-29)
+
+**Entrada one-time del hero:** `.cyber-enter` con stagger via `--reveal-delay`
+(0/60/140/220 ms), usando el keyframe `scrollFadeInUp` existente. Gated a
+`prefers-reduced-motion: no-preference`. Aplicado a 4 bloques del hero
+(LiveStatusBadge, eyebrow+h1, párrafo+CTA, proof points).
+
+**Scroll progress hairline:** `ScrollProgress.tsx` (client, rAF + listener
+pasivo), `scaleX` sobre un `cyber-hairline` de 2px fijo en el top, `origin-left`.
+Mount en `app/page.tsx`. Sigue también en reduced-motion (es información de
+scroll, no decoración).
+
+**Reveal del cierre:** `.cyber-reveal` + `RevealIn.tsx` (IntersectionObserver
+mobile-first). `FinalCtaCyber` envuelve su contenido en `<RevealIn>` para un
+fade-up al entrar al viewport.
+
+**Chip «Online + Presencial»:** `program.formatBadge` añadido a los diccionarios
+ES (`ONLINE + PRESENCIAL`) y EN (`ONLINE + IN-PERSON`). Renderizado en
+`ProgramSelector.tsx` como chip muted junto al badge verde del programa.
+
+**Sticky CTA móvil cyber:** `MobileStickyCta` detecta `isLandingIndex` (`/`,
+`/en`) y alterna entre paleta cyber (silver steel CTA, surface bg) y dorado
+legacy. Mantiene la navegación a `/aplicar` (no abre el modal). Las demás
+páginas de marketing conservan el dorado intacto.
+
+**View Transition ES/EN:** `@view-transition { navigation: auto }` añadido a
+`globals.css`. Mejora progresiva: los navegadores que lo soportan (Chrome 126+)
+suavizan la navegación entre `/` y `/en` con un cross-fade por defecto.
 
 **Deuda nueva:** el servidor de producción (`next start`) lanza `MODULE_NOT_FOUND`
 para `.next/server/vendor-chunks/next.js` (build obsoleto/caché); `next dev` y el

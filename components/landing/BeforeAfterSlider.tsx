@@ -12,6 +12,7 @@ import {
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import SafeImage from '@/components/landing/SafeImage'
 import { cn } from '@/lib/utils'
+import { ArrowLeftRight, GripHorizontal } from 'lucide-react'
 
 const PAIRS = [
   {
@@ -133,7 +134,8 @@ export default function BeforeAfterSlider() {
 
   return (
     <div className="flex h-full flex-col">
-      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+      <span className="flex w-fit items-center gap-1.5 rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+        <ArrowLeftRight aria-hidden className="h-4 w-4" strokeWidth={2} />
         {t.badge}
       </span>
 
@@ -177,7 +179,7 @@ export default function BeforeAfterSlider() {
         onAnimationEnd={handleAnimationEnd}
         style={{ '--pos': position } as CSSProperties}
         className={cn(
-          'relative mt-4 aspect-[4/3] w-full touch-none select-none overflow-hidden rounded-2xl border border-cyber-border bg-cyber-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+          'group relative mt-4 aspect-[4/3] w-full touch-none select-none overflow-hidden rounded-2xl border border-cyber-border bg-cyber-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
           dragging ? 'cursor-grabbing' : 'cursor-ew-resize',
           hinting && 'cyber-slider-hint',
         )}
@@ -220,11 +222,11 @@ export default function BeforeAfterSlider() {
           <span className="absolute left-0 top-0 h-full w-0.5 -translate-x-1/2 bg-cyber-accent" />
           <span
             className={cn(
-              'absolute left-0 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-accent bg-cyber-bg text-[10px] text-cyber-accent transition-transform duration-[var(--dur-2)] ease-[var(--curva-estandar)]',
-              dragging && 'scale-110',
+              'absolute left-0 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-accent bg-cyber-bg text-cyber-accent transition-transform duration-[var(--dur-2)] ease-[var(--curva-estandar)]',
+              dragging ? 'scale-110' : 'group-hover:scale-[1.08]',
             )}
           >
-            ↔
+            <GripHorizontal aria-hidden className="h-5 w-5" strokeWidth={2} />
           </span>
         </div>
       </div>

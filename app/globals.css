@@ -550,6 +550,86 @@ h1, h2, h3, h4, h5, h6 {
   scroll-margin-top: 5.5rem;
 }
 
+/* One-time hero entrance — staggered on load, no scroll trigger (A05). */
+@media (prefers-reduced-motion: no-preference) {
+  .cyber-enter {
+    opacity: 0;
+    animation: scrollFadeInUp 0.64s var(--curva-entrar) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+}
+
+/* Scroll-triggered reveal (closing CTA and any future section). */
+@media (prefers-reduced-motion: no-preference) {
+  .cyber-reveal {
+    opacity: 0;
+    transform: translateY(var(--dist-2));
+    transition:
+      opacity var(--dur-5) var(--curva-entrar),
+      transform var(--dur-5) var(--curva-entrar);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .cyber-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Bento Grid ISO — motion compartido de tema (SRS004 req022).
+   Hover elevado + staggered reveal. Todo el motion es decorativo
+   y se desactiva bajo prefers-reduced-motion.
+   ────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .bento-card {
+    transition:
+      transform var(--dur-3) var(--curva-estandar),
+      box-shadow var(--dur-3) var(--curva-estandar),
+      border-color var(--dur-3) var(--curva-estandar);
+  }
+
+  @media (hover: hover) {
+    .bento-card:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.45),
+        0 0 0 1px var(--cyber-accent-interactive);
+      border-color: var(--cyber-border-strong);
+    }
+  }
+}
+
+/* Stagger delays para el reveal por scroll (cuando .is-visible se añade). */
+.bento-stagger-0 { --reveal-delay: 0ms; }
+.bento-stagger-1 { --reveal-delay: 100ms; }
+.bento-stagger-2 { --reveal-delay: 200ms; }
+.bento-stagger-3 { --reveal-delay: 300ms; }
+.bento-stagger-4 { --reveal-delay: 400ms; }
+
+@media (max-width: 767px) {
+  .bento-stagger-1 { --reveal-delay: 60ms; }
+  .bento-stagger-2 { --reveal-delay: 120ms; }
+  .bento-stagger-3 { --reveal-delay: 180ms; }
+  .bento-stagger-4 { --reveal-delay: 240ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-stagger-0,
+  .bento-stagger-1,
+  .bento-stagger-2,
+  .bento-stagger-3,
+  .bento-stagger-4 {
+    --reveal-delay: 0ms;
+  }
+}
+
+/* Cross-document view transition: suaviza el cambio ES/EN (mejora progresiva). */
+@view-transition {
+  navigation: auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

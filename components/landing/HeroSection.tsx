@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { getServerDictionary } from '@/lib/i18n/server'
 import { cyberButtonClass } from '@/lib/landing/ui'
 import ApplicationCta from '@/components/landing/ApplicationCta'
@@ -13,6 +14,10 @@ export default async function HeroSection() {
   const t = (await getServerDictionary()).landing.cyber.hero
   const proofPoints = [t.proofOne, t.proofTwo, t.proofThree]
 
+  // Entrada one-time del hero: stagger por bloque (solo `no-preference`). El
+  // retraso se transporta por la custom property `--reveal-delay`.
+  const revealStyle = (delayMs: number): CSSProperties => ({ '--reveal-delay': `${delayMs}ms` }) as CSSProperties
+
   return (
     <section id="inicio" className="relative isolate overflow-hidden bg-cyber-bg">
       <div aria-hidden className="cyber-grid pointer-events-none absolute inset-0 opacity-70" />
@@ -23,10 +28,12 @@ export default async function HeroSection() {
 
       <div className="relative mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col justify-between gap-12 px-5 pb-10 pt-28 sm:px-8 sm:pb-14 lg:px-12">
         <div className="flex flex-col gap-8">
-          <LiveStatusBadge />
+          <div className="cyber-enter" style={revealStyle(0)}>
+            <LiveStatusBadge />
+          </div>
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-end lg:gap-12">
-            <div>
+            <div className="cyber-enter" style={revealStyle(60)}>
               <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-cyber-muted">
                 {t.eyebrow}
               </p>
@@ -39,7 +46,10 @@ export default async function HeroSection() {
               </h1>
             </div>
 
-            <div className="flex flex-col gap-6 border-l border-cyber-border pl-5 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-6">
+            <div
+              className="cyber-enter flex flex-col gap-6 border-l border-cyber-border pl-5 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-6"
+              style={revealStyle(140)}
+            >
               <p className="max-w-sm text-base leading-relaxed text-cyber-muted">{t.paragraph}</p>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href="#programas" className={cyberButtonClass('primary')}>
@@ -57,7 +67,10 @@ export default async function HeroSection() {
           </div>
         </div>
 
-        <div className="grid gap-4 border-t border-cyber-border pt-7 sm:grid-cols-3 sm:gap-6">
+        <div
+          className="cyber-enter grid gap-4 border-t border-cyber-border pt-7 sm:grid-cols-3 sm:gap-6"
+          style={revealStyle(220)}
+        >
           {proofPoints.map((point, index) => (
             <div key={point} className="flex items-baseline gap-3">
               <span aria-hidden className="font-mono text-[11px] tracking-[0.2em] text-cyber-accent">
