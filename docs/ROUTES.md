@@ -57,53 +57,41 @@ equivalent one (`lib/i18n/routes.ts`); see `docs/SEO_AND_ADS_PLAYBOOK.md`.
 
 ## Public routes
 
-### `/` — Landing page
+### `/` — Landing page (Cyber-Editorial)
 
-**File:** `app/page.tsx`
-**Rendering:** Async RSC (zero client JS from page itself)
+**File:** `app/page.tsx` (`/en` re-exports it; language comes from the URL)
+**Rendering:** Async RSC shell + minimal client islands (ROI, tabs, before/after, quiz, modal)
 **Auth:** None
 
-**Server Action:** `capturePhoneLead(prevState, formData)`
-- Publica (sin auth) y ejecutada en servidor
-- Valida correo y telefono con Zod y normaliza formato de contacto
-- Crea o actualiza pre-lead en `crm_leads` con email y telefono,
-  `source = 'landing_phone_capture'`
-- Devuelve feedback no bloqueante para que el usuario continue navegando
+**Server Action:** `captureApplicationLead(prevState, formData)` — `app/landing/actions.ts`
+- Público, ejecutado en servidor: rate-limit (`5 / 10 min`) → honeypot `company` → Zod (`lib/landing/application.ts`) → `normalizePhoneNumber`
+- Dedupe por `phone_number`: inserta o actualiza `crm_leads` con `source = 'landing_application_modal'`
+- Upsert de `crm_lead_answers` (`course_interest`, `experience_level`) y atribución best-effort
+- Revalida `/dashboard/admin/leads`
 
-**Components used:**
-- `HeroSection` — Hero banner principal
-- `TargetAudienceSection` — Target audience messaging
-- `FeaturesSection` — Three-column methodology
-- `MissionVisionSection` — Mission and Vision cards
-- `InstructorSection` — Founder introduction
-- `PricingSection` — Four-program pricing section
-- `FinalCtaSection` — Final CTA (sin bloque de contacto)
+`capturePhoneLead` sigue en el mismo archivo para el flujo legacy de captura por teléfono.
+
+**Sections (anclas):**
+- `HeroSection` (`#inicio`) — hero + `LiveStatusBadge` (datos mock de `LANDING_CONFIG`)
+- `RoiCalculator` (`#calculadora`) — isla cliente, fórmulas puras en `lib/landing/roi.ts`
+- `SkillTree` (`#metodo`) — tabs accesibles (`tablist`/`tab`/`tabpanel`)
+- `BentoGrid` (`#programas`) — programa, mentoría, before/after, quiz, workshop
+- `FounderTimeline` (`#historia`)
+- `FinalCtaCyber` — cierre con el CTA del modal
 
 **Data flow:**
 ```
-TargetAudienceSection (RSC)
-LandingFlowGate (client)
-  ├─ Renders floating locked overlay with PhoneLeadCaptureForm
-  └─ Keeps lower sections blurred until capture succeeds
-
-PhoneLeadCaptureForm (client)
-  └─ useActionState(capturePhoneLead)
-  ├─ Validate + normalize email + phone
-  ├─ Upsert pre-lead in crm_leads (email + phone)
-       └─ Return { success, error }
-
-LandingFlowGate (client)
-  ├─ Unlocks on lead-capture:success event
-  └─ Auto-scrolls to Features section anchor
+app/page.tsx (RSC)
+└─ ApplicationModalProvider (client)
+   ├─ RSC sections + client islands
+   └─ ApplicationModal (se monta solo al abrir)
+      └─ useActionState(captureApplicationLead)
+         ├─ success → cookie tracked_lead_phone + eventos analytics
+         └─ error   → mensaje i18n accesible (role="alert")
 ```
 
-**Progressive reveal behavior:**
-- Users can read the hero immediately.
-- Users can read target audience immediately.
-- Sections below target audience stay visible but blurred until email
-  and phone capture succeeds.
-- While locked, the floating form appears over the blocked section area.
-- After success, the page unlocks and scrolls smoothly to Features.
+**Design:** tokens `--cyber-*` en `app/globals.css`; el dashboard conserva
+los tokens gold/green existentes.
 
 ---
 

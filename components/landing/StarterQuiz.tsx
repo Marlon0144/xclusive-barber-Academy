@@ -1,0 +1,107 @@
+'use client'
+
+import { useState } from 'react'
+import { useLanguage } from '@/components/i18n/LanguageProvider'
+import { interpolate } from '@/lib/i18n/dictionaries'
+import {
+  STARTER_QUIZ_QUESTION_COUNT,
+  evaluateStarterQuiz,
+} from '@/lib/landing/quiz'
+import { cyberButtonClass } from '@/lib/landing/ui'
+import ApplicationCta from '@/components/landing/ApplicationCta'
+
+/**
+ * Tarjeta 4 del Bento: quiz determinista de 2 preguntas (SRS003 REQ-FUNC-004).
+ * El resultado se calcula en cliente y se anuncia con `aria-live`.
+ */
+export default function StarterQuiz() {
+  const { dictionary } = useLanguage()
+  const t = dictionary.landing.cyber.bento.quiz
+  const [answers, setAnswers] = useState<boolean[]>([])
+
+  const isComplete = answers.length >= STARTER_QUIZ_QUESTION_COUNT
+  const question = t.questions[answers.length]
+  const result = isComplete ? evaluateStarterQuiz(answers) : null
+  const isReady = result === 'ready'
+
+  const answer = (value: boolean) => {
+    setAnswers((previous) => [...previous, value].slice(0, STARTER_QUIZ_QUESTION_COUNT))
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+        {t.badge}
+      </span>
+
+      <h3 className="mt-4 text-xl font-extrabold tracking-[-0.02em] text-cyber-text">{t.title}</h3>
+
+      <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-cyber-border" aria-hidden>
+        <div
+          className="h-full rounded-full bg-cyber-accent transition-[width] duration-300"
+          style={{
+            width: `${(Math.min(answers.length, STARTER_QUIZ_QUESTION_COUNT) / STARTER_QUIZ_QUESTION_COUNT) * 100}%`,
+          }}
+        />
+      </div>
+
+      <div aria-live="polite" aria-atomic="true" className="mt-5 flex flex-1 flex-col">
+        {!isComplete && question ? (
+          <>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
+              {interpolate(t.questionLabel, {
+                current: answers.length + 1,
+                total: STARTER_QUIZ_QUESTION_COUNT,
+              })}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-cyber-text">{question.text}</p>
+
+            <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
+              <button
+                type="button"
+                onClick={() => answer(true)}
+                className={cyberButtonClass('primary', 'w-full px-3')}
+              >
+                {t.yes}
+              </button>
+              <button
+                type="button"
+                onClick={() => answer(false)}
+                className={cyberButtonClass('secondary', 'w-full px-3')}
+              >
+                {t.no}
+              </button>
+            </div>
+          </>
+        ) : null}
+
+        {isComplete ? (
+          <>
+            <p className="text-sm font-semibold text-cyber-accent">
+              {isReady ? t.readyTitle : t.exploreTitle}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-cyber-muted">
+              {isReady ? t.readyBody : t.exploreBody}
+            </p>
+
+            <div className="mt-auto space-y-2 pt-5">
+              <ApplicationCta
+                program={isReady ? 'profesional' : 'starter'}
+                className="w-full"
+              >
+                {t.cta}
+              </ApplicationCta>
+              <button
+                type="button"
+                onClick={() => setAnswers([])}
+                className={cyberButtonClass('ghost', 'w-full')}
+              >
+                {t.restart}
+              </button>
+            </div>
+          </>
+        ) : null}
+      </div>
+    </div>
+  )
+}

@@ -1,6 +1,7 @@
 'use server'
 
 import { cookies } from 'next/headers'
+import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createAdminClient } from '@/utils/supabase/server'
 import { normalizePhoneNumber } from '@/utils/phone'
@@ -8,6 +9,9 @@ import { getServerDictionary } from '@/lib/i18n/server'
 import { checkActionRateLimit } from '@/lib/rate-limit'
 import { ATTRIBUTION_COOKIE } from '@/lib/analytics/attribution'
 import { readAttribution, saveLeadAttribution } from '@/lib/leads/attribution'
+import { createApplicationSchema } from '@/lib/landing/application'
+import { APPLICATION_SOURCE } from '@/lib/landing/config'
+import type { CaptureApplicationLeadState } from '@/types/crm'
 
 export type CapturePhoneLeadState = {
   error?: string | null
@@ -213,4 +217,141 @@ export async function capturePhoneLead(
 
   if (insertedLead?.id) await persistAttribution(insertedLead.id)
   return { success: true, error: null, phone: normalized.value }
+}
+
+/**
+ * Modal de Aplicación Directa (SRS003 REQ-FUNC-006 / REQ-SEC-001).
+ *
+ * Mismo contrato de seguridad que `capturePhoneLead`:
+ * rate-limit → honeypot → Zod → normalización → dedupe por teléfono →
+ * upsert del lead + respuestas → atribución best-effort.
+ */
+export async function captureApplicationLead(
+  _prevState: CaptureApplicationLeadState,
+  formData: FormData,
+): Promise<CaptureApplicationLeadState> {
+  const dictionary = await getServerDictionary()
+  const messages = dictionary.actions.landingApplication
+
+  const rateLimit = await checkActionRateLimit('captureApplicationLead', 5, 10 * 60 * 1000)
+  if (!rateLimit.allowed) {
+    return { error: messages.rateLimited, success: false }
+  }
+
+  const schema = createApplicationSchema(messages)
+  const parsed = schema.safeParse({
+    fullName: formData.get('fullName'),
+    phone: formData.get('phone'),
+    program: formData.get('program'),
+    experience: formData.get('experience'),
+    company: formData.get('company') ?? '',
+  })
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? messages.invalidData, success: false }
+  }
+
+  // Honeypot: un bot que completa este campo recibe un éxito simulado sin escribir.
+  if (parsed.data.company && parsed.data.company.trim().length > 0) {
+    return { success: true, error: null }
+  }
+
+  const normalized = normalizePhoneNumber(parsed.data.phone)
+  if (!normalized.isValid) {
+    return { error: messages.invalidPhone, success: false }
+  }
+
+  const supabaseAdmin = createAdminClient()
+  const now = new Date().toISOString()
+
+  const cookieStore = await cookies()
+  const attribution = readAttribution(formData, cookieStore.get(ATTRIBUTION_COOKIE)?.value)
+
+  // Dedupe: el teléfono es la identidad del lead en el embudo.
+  const { data: existingLead, error: lookupError } = await supabaseAdmin
+    .from('crm_leads')
+    .select('id, stage1_entered_at')
+    .eq('phone_number', normalized.value)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+
+  if (lookupError) {
+    console.error('captureApplicationLead lookupError:', lookupError)
+    return { error: messages.registerFailed, success: false }
+  }
+
+  let leadId = existingLead?.id
+
+  if (leadId) {
+    const { error: updateError } = await supabaseAdmin
+      .from('crm_leads')
+      .update({
+        full_name: parsed.data.fullName,
+        source: APPLICATION_SOURCE,
+        status: 'new',
+        stage1_entered_at: existingLead?.stage1_entered_at ?? now,
+        updated_at: now,
+      })
+      .eq('id', leadId)
+
+    if (updateError) {
+      console.error('captureApplicationLead updateError:', updateError)
+      return { error: messages.registerFailed, success: false }
+    }
+  } else {
+    const { data: insertedLead, error: insertError } = await supabaseAdmin
+      .from('crm_leads')
+      .insert({
+        full_name: parsed.data.fullName,
+        phone_number: normalized.value,
+        source: APPLICATION_SOURCE,
+        status: 'new',
+        stage1_entered_at: now,
+        auto_score: 0,
+        updated_at: now,
+      })
+      .select('id')
+      .single()
+
+    if (insertError || !insertedLead?.id) {
+      console.error('captureApplicationLead insertError:', insertError)
+      return { error: messages.registerFailed, success: false }
+    }
+
+    leadId = insertedLead.id
+  }
+
+  if (!leadId) {
+    return { error: messages.registerFailed, success: false }
+  }
+
+  const resolvedLeadId = leadId
+
+  const { error: answersError } = await supabaseAdmin.from('crm_lead_answers').upsert(
+    [
+      {
+        lead_id: resolvedLeadId,
+        question_key: 'course_interest',
+        answer_choice: parsed.data.program,
+      },
+      {
+        lead_id: resolvedLeadId,
+        question_key: 'experience_level',
+        answer_choice: parsed.data.experience,
+      },
+    ],
+    { onConflict: 'lead_id,question_key' },
+  )
+
+  if (answersError) {
+    // El lead ya está capturado; las respuestas se reintentan desde el panel.
+    console.error('captureApplicationLead answersError:', answersError)
+  }
+
+  await saveLeadAttribution(supabaseAdmin, resolvedLeadId, attribution)
+
+  revalidatePath('/dashboard/admin/leads')
+
+  return { success: true, error: null, phone: normalized.value, leadId: resolvedLeadId }
 }

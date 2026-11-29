@@ -40,3 +40,24 @@ export type PhoneLeadCapturePayload = {
   phone: string
   source: 'landing_phone_capture'
 }
+
+/* ──────────────────────────────────────────────────────────────
+   Landing Cyber-Editorial — Modal de Aplicación Directa
+   (SRS003 REQ-FUNC-006 / REQ-SEC-001, contrato §5.C/5.D)
+   ────────────────────────────────────────────────────────────── */
+
+/** Programas ofrecidos por el modal. Coinciden con los `id` de `landing.pricing.plans`
+ *  y con los valores que `/aplicar` ya escribe en `crm_lead_answers`. */
+export type CourseInterest = 'starter' | 'profesional' | 'elite' | 'business'
+
+/** Niveles del modal. Reusan la taxonomía existente (`none|some`) del formulario `/aplicar`. */
+export type ExperienceLevel = 'none' | 'some'
+
+export type CaptureApplicationLeadState = {
+  error?: string | null
+  success?: boolean
+  /** Teléfono normalizado: el cliente lo usa para setear `tracked_lead_phone`. */
+  phone?: string | null
+  /** Id del lead persistido (analytics / conversión). */
+  leadId?: string | null
+}

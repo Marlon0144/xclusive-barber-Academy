@@ -1,5 +1,5 @@
 # PROJECT_CONTEXT.md
-> **Última actualización:** 2026-11-16 — Especificación i18n (ES/EN): SRS + 12 requisitos + migración de columnas `*_en`
+> **Última actualización:** 2026-11-29 — SRS003 implementado: landing Cyber-Editorial + modal de aplicación directa (`captureApplicationLead`)
 
 ## 1. Project Identity
 **Nombre:** Xclusive Barber Academy (LMS)
@@ -124,6 +124,33 @@ ADD COLUMN IF NOT EXISTS competency TEXT
 (Sin cambios recientes - Ver versión anterior para inventario de policies)
 
 ## 5. Estado del Sprint 6 (Progreso Profesional — Backend)
+
+### ✅ Landing Cyber-Editorial + modal de aplicación (SRS003, 2026-11-29)
+
+**Implementado:**
+- Rediseño completo de `/` y `/en` con secciones RSC e islas cliente:
+  hero con badge vivo, calculadora ROI, skill tree, bento de programas,
+  before/after, quiz, timeline del fundador y CTA final.
+- `ApplicationModalProvider` + `ApplicationModal` como único punto de
+  conversión; el modal se monta solo al abrirse y resetea `useActionState`.
+- `captureApplicationLead` en `app/landing/actions.ts`: rate-limit
+  `5/10 min`, honeypot `company`, Zod, `normalizePhoneNumber`, dedupe por
+  teléfono, upsert en `crm_leads` + `crm_lead_answers`
+  (`course_interest`, `experience_level`) y atribución.
+- Tokens `--cyber-*` añadidos a `app/globals.css` sin eliminar los
+  existentes (dashboard conserva gold/green).
+- Dominio puro testeable en `lib/landing/` (`roi`, `quiz`, `application`,
+  `config`, `ui`).
+- Tests nuevos: `landing-roi`, `landing-quiz`, `landing-application`,
+  `landing-cyber-integration` (234 tests en total).
+
+**Decisión de contrato:** el modal reutiliza la taxonomía que `/aplicar`
+ya escribe en `crm_lead_answers` (`starter|profesional|elite|business`,
+`none|some`) para no fragmentar el reporting del CRM.
+
+**Pendiente:** migrar el dashboard a los tokens nuevos (iteración I2) y
+retirar las secciones legacy de la landing cuando `SiteFooter` y
+`MobileStickyCta` dejen de leer `dictionary.landing.pricing.plans`.
 
 ### ✅ Especificación i18n (ES/EN) — SRS + desglose + migración (2026-11-16)
 

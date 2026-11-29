@@ -51,6 +51,24 @@
   --font-poppins: 'Poppins', sans-serif;
   --font-cinzel: var(--font-poppins);    /* mapped → Poppins ExtraBold/Bold for headings */
   --font-montserrat: var(--font-poppins); /* mapped → Poppins Regular/Medium for body */
+
+  /* ──────────────────────────────────────────────────────────────
+     Cyber-Editorial Barbering (PRD003 / SRS003 REQ-INT-001)
+     Landing-only layer. The gold/green tokens above stay untouched
+     because /dashboard, /login, /apply and /qualify still use them.
+     ────────────────────────────────────────────────────────────── */
+  --cyber-bg-primary: #08090A;          /* Onyx profundo */
+  --cyber-bg-surface: #121316;          /* Graphite */
+  --cyber-bg-surface-elevated: #1C1D22; /* Graphite elevado */
+  --cyber-text-primary: #FAFAFA;
+  --cyber-text-secondary: #A1A1AA;      /* Zinc 400 */
+  --cyber-accent-interactive: #10B981;  /* Cyber Emerald */
+  --cyber-accent-hover: #34D399;
+  --cyber-accent-contrast: #04130D;     /* Texto sobre el acento (contraste AA) */
+  --cyber-accent-cta: #E4E4E7;          /* Silver Steel */
+  --cyber-cta-contrast: #0B0B0C;
+  --cyber-border: #27272A;
+  --cyber-border-strong: #3F3F46;
 }
 
 @theme inline {
@@ -79,6 +97,20 @@
   --font-sans: var(--font-poppins);
 
   --image-pattern: var(--pattern-dark);
+
+  /* Cyber-Editorial Barbering utilities (SRS003 REQ-INT-001) */
+  --color-cyber-bg: var(--cyber-bg-primary);
+  --color-cyber-surface: var(--cyber-bg-surface);
+  --color-cyber-surface-elevated: var(--cyber-bg-surface-elevated);
+  --color-cyber-text: var(--cyber-text-primary);
+  --color-cyber-muted: var(--cyber-text-secondary);
+  --color-cyber-accent: var(--cyber-accent-interactive);
+  --color-cyber-accent-hover: var(--cyber-accent-hover);
+  --color-cyber-accent-contrast: var(--cyber-accent-contrast);
+  --color-cyber-cta: var(--cyber-accent-cta);
+  --color-cyber-cta-contrast: var(--cyber-cta-contrast);
+  --color-cyber-border: var(--cyber-border);
+  --color-cyber-border-strong: var(--cyber-border-strong);
 }
 
 /* Body and base styles */
@@ -202,3 +234,165 @@ h1, h2, h3, h4, h5, h6 {
     animation-delay: var(--reveal-delay, 0s);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Cyber-Editorial Barbering — landing utilities
+   (SRS003 REQ-INT-001 / REQ-COMP-001)
+   ══════════════════════════════════════════════════════════════ */
+
+.cyber-shell {
+  background-color: var(--cyber-bg-primary);
+  color: var(--cyber-text-primary);
+}
+
+/* Blueprint grid drawn in CSS — zero raster background assets. */
+.cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(250, 250, 250, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 250, 250, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+}
+
+.cyber-glow {
+  background-image: radial-gradient(
+    closest-side,
+    rgba(16, 185, 129, 0.22) 0%,
+    rgba(16, 185, 129, 0.08) 45%,
+    rgba(8, 9, 10, 0) 100%
+  );
+}
+
+.cyber-glow-silver {
+  background-image: radial-gradient(
+    closest-side,
+    rgba(228, 228, 231, 0.12) 0%,
+    rgba(228, 228, 231, 0.04) 55%,
+    rgba(8, 9, 10, 0) 100%
+  );
+}
+
+/* Thin horizontal rule used by the editorial section headers. */
+.cyber-hairline {
+  background-image: linear-gradient(
+    to right,
+    var(--cyber-accent-interactive) 0%,
+    var(--cyber-border-strong) 18%,
+    var(--cyber-border) 100%
+  );
+}
+
+/* Native range input, styled without any dependency. 44px tall hit area. */
+.cyber-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cyber-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--cyber-border-strong);
+}
+
+.cyber-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: var(--cyber-accent-interactive);
+  border: 3px solid var(--cyber-bg-primary);
+  box-shadow: 0 0 0 1px var(--cyber-accent-interactive);
+}
+
+.cyber-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--cyber-border-strong);
+}
+
+.cyber-range::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background: var(--cyber-accent-interactive);
+  border: 3px solid var(--cyber-bg-primary);
+  box-shadow: 0 0 0 1px var(--cyber-accent-interactive);
+}
+
+.cyber-range:focus-visible {
+  outline: 2px solid var(--cyber-accent-interactive);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+/* Horizontal tab strip that scrolls inside itself (never the page). */
+.cyber-scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cyber-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* Live cohort dot. */
+@keyframes cyberPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+
+.cyber-live-dot {
+  animation: cyberPulse 2.4s ease-in-out infinite;
+}
+
+/* Modal + overlay entrance. */
+@keyframes cyberOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cyberModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cyber-overlay-enter {
+  animation: cyberOverlayIn 0.2s ease-out both;
+}
+
+.cyber-modal-enter {
+  animation: cyberModalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Anchored sections clear the fixed header. */
+.cyber-anchor {
+  scroll-margin-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-live-dot,
+  .cyber-overlay-enter,
+  .cyber-modal-enter,
+  .scroll-reveal,
+  .hero-reveal {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+

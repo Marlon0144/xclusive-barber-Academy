@@ -338,12 +338,36 @@ background images and status badges.
 
 ## Landing page sections (`components/landing/`)
 
-All sections are functional components with no props (self-contained
-content).
+### Cyber-Editorial landing (SRS003, current `/` and `/en`)
+
+The page shell is RSC; interactivity is isolated in small client islands.
+
+| Component | Type | Content |
+|-----------|------|---------|
+| `ApplicationModalProvider` | Client | Owns the modal state; mounts `ApplicationModal` only while open (resets `useActionState`) |
+| `ApplicationModal` | Client | Accessible dialog (`role="dialog"`, focus trap, Escape, `type="tel"`), calls `captureApplicationLead` |
+| `ApplicationCta` | Client | Reusable CTA that opens the modal, optionally preselecting a program |
+| `HeroSection` | RSC | Hero, CSS-only grid/glow background and `LiveStatusBadge` |
+| `LiveStatusBadge` | RSC | Live cohort badge fed by `LANDING_CONFIG` |
+| `RoiCalculator` | Client | Three range sliders + pure ROI math (`lib/landing/roi.ts`), `aria-live` results |
+| `SkillTree` | Client | Four-level curriculum tabs with arrow/Home/End navigation |
+| `BentoGrid` | RSC | Bento layout wrapping `ProgramSelector`, `MentoringAgenda`, `BeforeAfterSlider`, `StarterQuiz` and the workshop card |
+| `ProgramSelector` | Client | Modality toggle (morning/evening) with `aria-pressed` |
+| `MentoringAgenda` | Client | Mock mentoring slot agenda from `MENTORING_SLOTS` |
+| `BeforeAfterSlider` | Client | Pointer + keyboard before/after comparator (`role="slider"`) |
+| `StarterQuiz` | Client | Deterministic two-question quiz (`lib/landing/quiz.ts`) |
+| `FounderTimeline` | Client | "Melbourne Blueprint" phase tabs |
+| `FinalCtaCyber` | RSC | Closing CTA |
+| `SafeImage` | Client | `next/image` wrapper with graceful fallback (`onError`) |
+
+**Design:** Cyber-Editorial tokens (`--cyber-*`) with emerald accent and
+silver CTA; the dashboard keeps the previous gold/green palette.
+
+### Legacy landing sections (kept, not mounted by `/`)
 
 | Component | File | Content |
 |-----------|------|---------|
-| `HeroSection` | `landing/HeroSection.tsx` | Hero banner and tattoo arm graphic |
+| `HeroSection` | `landing/HeroSection.tsx` | Replaced by the Cyber hero (same file) |
 | `PhoneLeadCaptureForm` | `landing/PhoneLeadCaptureForm.tsx` | Public email and phone form with country code selector and Server Action submit |
 | `LandingFlowGate` | `landing/LandingFlowGate.tsx` | Client-side progressive lock with floating email and phone form and blurred content behind |
 | `TargetAudienceSection` | `landing/TargetAudienceSection.tsx` | Green CTA bar + 3 audience bullets |

@@ -563,6 +563,8 @@ is removed (prevents orphaned files).
 | `fetchProgressPageData` | `app/dashboard/progreso_profesional/actions.ts` | Yes | Any | Compute progress data |
 | `submitLeadQualification` | `app/dashboard/qualify/actions.ts` | Yes | student | Save answers + auto score |
 | `updateLeadReviewAction` | `app/dashboard/admin/leads/actions.ts` | Yes | admin | Manual review and override |
+| `capturePhoneLead` | `app/landing/actions.ts` | No | — | Legacy landing phone capture: rate-limit + Zod + phone normalize, upsert `crm_leads` |
+| `captureApplicationLead` | `app/landing/actions.ts` | No | — | Landing modal: rate-limit 5/10 min, honeypot, Zod, dedupe by phone, upsert `crm_leads` + `crm_lead_answers` (`course_interest`, `experience_level`) + attribution |
 | `setLanguagePreference` | `app/i18n/actions.ts` | No | — | Set `preferred_language` cookie + revalidate layout |
 
 ## Lead scoring
