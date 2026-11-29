@@ -1,6 +1,14 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import SafeImage from '@/components/landing/SafeImage'
 import { cn } from '@/lib/utils'
@@ -21,6 +29,9 @@ const PAIRS = [
  *
  * Arrastrable con puntero y operable con teclado (`role="slider"`), usando
  * exclusivamente los pares de `public/newassets/landing/`.
+ *
+ * La posición vive en `--pos`: durante el arrastre se escribe por ref (sin
+ * re-render por frame) y el handle se mueve con `transform`, nunca con `left`.
  */
 export default function BeforeAfterSlider() {
   const { dictionary } = useLanguage()
@@ -28,7 +39,34 @@ export default function BeforeAfterSlider() {
   const [pair, setPair] = useState(0)
   const [position, setPosition] = useState(50)
   const [dragging, setDragging] = useState(false)
+  const [hinting, setHinting] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const positionRef = useRef(50)
+  const draggingRef = useRef(false)
+  const interactedRef = useRef(false)
+  const hintPlayedRef = useRef(false)
+
+  // Una sola pasada de descubrimiento: enseña que la línea se arrastra.
+  useEffect(() => {
+    const node = containerRef.current
+    if (!node) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+
+        if (interactedRef.current || hintPlayedRef.current) return
+        hintPlayedRef.current = true
+        setHinting(true)
+      },
+      { threshold: 0.4 },
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   const activePair = PAIRS[pair] ?? PAIRS[0]
   if (!activePair) return null
@@ -36,24 +74,41 @@ export default function BeforeAfterSlider() {
   const caseLabel = t.cases[pair] ?? ''
 
   const updateFromClientX = (clientX: number) => {
-    const rect = containerRef.current?.getBoundingClientRect()
-    if (!rect || rect.width === 0) return
-    const next = ((clientX - rect.left) / rect.width) * 100
-    setPosition(Math.min(100, Math.max(0, Math.round(next))))
+    const node = containerRef.current
+    const rect = node?.getBoundingClientRect()
+    if (!node || !rect || rect.width === 0) return
+
+    const next = Math.min(
+      100,
+      Math.max(0, Math.round(((clientX - rect.left) / rect.width) * 100)),
+    )
+    positionRef.current = next
+    node.style.setProperty('--pos', String(next))
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return
+
     event.currentTarget.setPointerCapture(event.pointerId)
+    interactedRef.current = true
+    draggingRef.current = true
+    if (hinting) setHinting(false)
     setDragging(true)
     updateFromClientX(event.clientX)
+    setPosition(positionRef.current)
   }
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return
+    if (!draggingRef.current) return
     updateFromClientX(event.clientX)
   }
 
-  const stopDragging = () => setDragging(false)
+  const stopDragging = () => {
+    if (!draggingRef.current) return
+    draggingRef.current = false
+    setDragging(false)
+    setPosition(positionRef.current)
+  }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     let next = position
@@ -65,7 +120,15 @@ export default function BeforeAfterSlider() {
     else return
 
     event.preventDefault()
-    setPosition(Math.min(100, Math.max(0, next)))
+    interactedRef.current = true
+    if (hinting) setHinting(false)
+    const clamped = Math.min(100, Math.max(0, next))
+    positionRef.current = clamped
+    setPosition(clamped)
+  }
+
+  const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.animationName === 'cyberSliderHint') setHinting(false)
   }
 
   return (
@@ -85,7 +148,7 @@ export default function BeforeAfterSlider() {
             aria-pressed={index === pair}
             onClick={() => setPair(index)}
             className={cn(
-              'min-h-11 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+              'min-h-11 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.14em] transition-[color,border-color,background-color,scale] duration-[var(--dur-2)] ease-[var(--curva-estandar)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
               index === pair
                 ? 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
                 : 'border-cyber-border text-cyber-muted hover:text-cyber-text',
@@ -111,7 +174,13 @@ export default function BeforeAfterSlider() {
         onPointerCancel={stopDragging}
         onLostPointerCapture={stopDragging}
         onKeyDown={handleKeyDown}
-        className="relative mt-4 aspect-[4/3] w-full cursor-ew-resize touch-none select-none overflow-hidden rounded-2xl border border-cyber-border bg-cyber-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface"
+        onAnimationEnd={handleAnimationEnd}
+        style={{ '--pos': position } as CSSProperties}
+        className={cn(
+          'relative mt-4 aspect-[4/3] w-full touch-none select-none overflow-hidden rounded-2xl border border-cyber-border bg-cyber-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+          dragging ? 'cursor-grabbing' : 'cursor-ew-resize',
+          hinting && 'cyber-slider-hint',
+        )}
       >
         <SafeImage
           src={activePair.before}
@@ -124,7 +193,7 @@ export default function BeforeAfterSlider() {
 
         <div
           className="absolute inset-0"
-          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+          style={{ clipPath: 'inset(0 calc(100% - (var(--pos, 50) * 1%)) 0 0)' }}
         >
           <SafeImage
             src={activePair.after}
@@ -145,10 +214,16 @@ export default function BeforeAfterSlider() {
 
         <div
           aria-hidden
-          className="pointer-events-none absolute top-0 h-full w-0.5 -translate-x-1/2 bg-cyber-accent"
-          style={{ left: `${position}%` }}
+          className="pointer-events-none absolute inset-0"
+          style={{ transform: 'translateX(calc(var(--pos, 50) * 1%))' }}
         >
-          <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-accent bg-cyber-bg text-[10px] text-cyber-accent">
+          <span className="absolute left-0 top-0 h-full w-0.5 -translate-x-1/2 bg-cyber-accent" />
+          <span
+            className={cn(
+              'absolute left-0 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-accent bg-cyber-bg text-[10px] text-cyber-accent transition-transform duration-[var(--dur-2)] ease-[var(--curva-estandar)]',
+              dragging && 'scale-110',
+            )}
+          >
             ↔
           </span>
         </div>

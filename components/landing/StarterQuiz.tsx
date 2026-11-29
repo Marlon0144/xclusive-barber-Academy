@@ -38,16 +38,16 @@ export default function StarterQuiz() {
 
       <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-cyber-border" aria-hidden>
         <div
-          className="h-full rounded-full bg-cyber-accent transition-[width] duration-300"
+          className="h-full w-full origin-left rounded-full bg-cyber-accent transition-transform duration-[var(--dur-3)] ease-[var(--curva-estandar)]"
           style={{
-            width: `${(Math.min(answers.length, STARTER_QUIZ_QUESTION_COUNT) / STARTER_QUIZ_QUESTION_COUNT) * 100}%`,
+            transform: `scaleX(${Math.min(answers.length, STARTER_QUIZ_QUESTION_COUNT) / STARTER_QUIZ_QUESTION_COUNT})`,
           }}
         />
       </div>
 
       <div aria-live="polite" aria-atomic="true" className="mt-5 flex flex-1 flex-col">
         {!isComplete && question ? (
-          <>
+          <div key={answers.length} className="cyber-panel-in flex flex-1 flex-col">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
               {interpolate(t.questionLabel, {
                 current: answers.length + 1,
@@ -72,11 +72,11 @@ export default function StarterQuiz() {
                 {t.no}
               </button>
             </div>
-          </>
+          </div>
         ) : null}
 
         {isComplete ? (
-          <>
+          <div className="cyber-result-in flex flex-1 flex-col">
             <p className="text-sm font-semibold text-cyber-accent">
               {isReady ? t.readyTitle : t.exploreTitle}
             </p>
@@ -99,7 +99,7 @@ export default function StarterQuiz() {
                 {t.restart}
               </button>
             </div>
-          </>
+          </div>
         ) : null}
       </div>
     </div>

@@ -139,6 +139,11 @@ responsive sizing with `clamp()`.
 
 Uses `usePathname()` hook for route detection.
 
+On the landing it auto-reveals by scroll direction (`requestAnimationFrame` +
+passive listener): scrolling up reveals, scrolling down hides. The header is
+always visible on `pointer: coarse`, when the user prefers reduced motion, on
+`focus-within`, and when scrolled back to the top.
+
 ---
 
 ## Dashboard components (`components/dashboard/`)
@@ -345,18 +350,19 @@ The page shell is RSC; interactivity is isolated in small client islands.
 | Component | Type | Content |
 |-----------|------|---------|
 | `ApplicationModalProvider` | Client | Owns the modal state; mounts `ApplicationModal` only while open (resets `useActionState`) |
-| `ApplicationModal` | Client | Accessible dialog (`role="dialog"`, focus trap, Escape, `type="tel"`), calls `captureApplicationLead` |
+| `ApplicationModal` | Client | Accessible dialog (`role="dialog"`, focus trap, Escape, `type="tel"`), calls `captureApplicationLead`; animated close (state `closing` → `onClose`), submit preserves layout with in-place spinner |
 | `ApplicationCta` | Client | Reusable CTA that opens the modal, optionally preselecting a program |
 | `HeroSection` | RSC | Hero, CSS-only grid/glow background and `LiveStatusBadge` |
 | `LiveStatusBadge` | RSC | Live cohort badge fed by `LANDING_CONFIG` |
-| `RoiCalculator` | Client | Three range sliders + pure ROI math (`lib/landing/roi.ts`), `aria-live` results |
-| `SkillTree` | Client | Four-level curriculum tabs with arrow/Home/End navigation |
+| `RoiCalculator` | Client | Three range sliders + pure ROI math (`lib/landing/roi.ts`); `--range-progress` fill, `tabular-nums`, single `sr-only` `aria-live` announcement on pointer/keyboard commit (no count-per-tick) |
+| `SkillTree` | Client | Four-level curriculum tabs with arrow/Home/End navigation + sliding tab indicator (`useTabIndicator`) |
 | `BentoGrid` | RSC | Bento layout wrapping `ProgramSelector`, `MentoringAgenda`, `BeforeAfterSlider`, `StarterQuiz` and the workshop card |
-| `ProgramSelector` | Client | Modality toggle (morning/evening) with `aria-pressed` |
+| `ProgramSelector` | Client | Modality toggle (morning/evening) with `aria-pressed`; animated detail panel |
 | `MentoringAgenda` | Client | Mock mentoring slot agenda from `MENTORING_SLOTS` |
-| `BeforeAfterSlider` | Client | Pointer + keyboard before/after comparator (`role="slider"`) |
-| `StarterQuiz` | Client | Deterministic two-question quiz (`lib/landing/quiz.ts`) |
-| `FounderTimeline` | Client | "Melbourne Blueprint" phase tabs |
+| `BeforeAfterSlider` | Client | Pointer + keyboard before/after comparator (`role="slider"`), `--pos` via ref (no re-render per frame), one-shot discovery hint |
+| `StarterQuiz` | Client | Deterministic two-question quiz (`lib/landing/quiz.ts`), animated `scaleX` progress bar |
+| `FounderTimeline` | Client | "Melbourne Blueprint" phase tabs + sliding indicator |
+| `useTabIndicator` | Hook | `components/landing/useTabIndicator.ts` — measures the active tab (ResizeObserver) and returns `translateX/scaleX` for the indicator |
 | `FinalCtaCyber` | RSC | Closing CTA |
 | `SafeImage` | Client | `next/image` wrapper with graceful fallback (`onError`) |
 

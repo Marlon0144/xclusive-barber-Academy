@@ -15,7 +15,7 @@ export default async function BentoGrid() {
   const t = (await getServerDictionary()).landing.cyber.bento
 
   const card =
-    'flex flex-col rounded-3xl border border-cyber-border bg-cyber-surface p-5 sm:p-6'
+    'flex flex-col rounded-3xl border border-cyber-border bg-cyber-surface p-5 transition-[translate,border-color] duration-[var(--dur-2)] ease-[var(--curva-estandar)] motion-reduce:transition-none sm:p-6 hover:-translate-y-0.5 hover:border-cyber-border-strong motion-reduce:hover:translate-y-0'
 
   return (
     <section

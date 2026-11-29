@@ -38,9 +38,9 @@ export default function MentoringAgenda() {
                 onClick={() => open('elite')}
                 aria-label={`${t.days[slot.day]} ${slot.time} · ${available ? t.available : t.booked}`}
                 className={cn(
-                  'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+                  'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left transition-[color,border-color,background-color,scale] duration-[var(--dur-2)] ease-[var(--curva-estandar)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
                   available
-                    ? 'border-cyber-border text-cyber-text hover:border-cyber-accent hover:text-cyber-accent'
+                    ? 'border-cyber-border text-cyber-text hover:border-cyber-accent hover:text-cyber-accent active:scale-[0.98]'
                     : 'cursor-not-allowed border-cyber-border/60 text-cyber-muted/70',
                 )}
               >

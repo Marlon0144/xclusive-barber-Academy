@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import SafeImage from '@/components/landing/SafeImage'
+import { useTabIndicator } from '@/components/landing/useTabIndicator'
 import { cn } from '@/lib/utils'
 
 /**
@@ -16,6 +17,7 @@ export default function FounderTimeline() {
   const t = dictionary.landing.cyber.timeline
   const phases = t.phases
   const [active, setActive] = useState(0)
+  const { listRef, indicator } = useTabIndicator()
 
   const activePhase = phases[active] ?? phases[0]
   if (!activePhase) return null
@@ -74,10 +76,21 @@ export default function FounderTimeline() {
 
           <div className="flex flex-col">
             <div
+              ref={listRef}
               role="tablist"
               aria-label={t.title}
-              className="cyber-scroll-x flex gap-2 pb-1"
+              className="cyber-scroll-x relative flex gap-2 pb-1"
             >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-0 top-0 h-11 w-[100px] origin-left rounded-full border border-cyber-accent/40 bg-cyber-accent/10 transition-[transform,opacity] duration-[var(--dur-3)] ease-[var(--curva-estandar)] motion-reduce:transition-none"
+                style={{
+                  transform: indicator
+                    ? `translateX(${indicator.left}px) scaleX(${indicator.width / 100})`
+                    : 'translateX(0) scaleX(0)',
+                  opacity: indicator ? 1 : 0,
+                }}
+              />
               {phases.map((phase, index) => {
                 const selected = index === active
                 return (
@@ -92,9 +105,11 @@ export default function FounderTimeline() {
                     onClick={() => setActive(index)}
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
                     className={cn(
-                      'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+                      'relative z-10 inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
                       selected
-                        ? 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
+                        ? indicator
+                          ? 'border-transparent bg-transparent text-cyber-accent'
+                          : 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
                         : 'border-cyber-border text-cyber-muted hover:border-cyber-border-strong hover:text-cyber-text',
                     )}
                   >
@@ -105,11 +120,12 @@ export default function FounderTimeline() {
             </div>
 
             <div
+              key={activePhase.id}
               role="tabpanel"
               id={`timeline-panel-${activePhase.id}`}
               aria-labelledby={`timeline-tab-${activePhase.id}`}
               tabIndex={0}
-              className="mt-4 flex-1 rounded-3xl border border-cyber-border bg-cyber-bg p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent sm:p-7"
+              className="cyber-panel-in mt-4 flex-1 rounded-3xl border border-cyber-border bg-cyber-bg p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent sm:p-7"
             >
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-accent">
                 {activePhase.kicker}

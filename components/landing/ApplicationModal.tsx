@@ -1,11 +1,21 @@
 'use client'
 
-import { useActionState, useEffect, useId, useRef, type MouseEvent } from 'react'
-import { useFormStatus } from 'react-dom'
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type MouseEvent,
+} from 'react'
 import { captureApplicationLead } from '@/app/landing/actions'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import { AttributionFields } from '@/components/analytics/AttributionFields'
 import { cyberButtonClass } from '@/lib/landing/ui'
+import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics/track'
 import { gtagEvent } from '@/lib/analytics/gtag'
 import type { CaptureApplicationLeadState, CourseInterest } from '@/types/crm'
@@ -32,12 +42,33 @@ const PROGRAM_OPTIONS: readonly CourseInterest[] = [
 
 const EXPERIENCE_OPTIONS = ['none', 'some'] as const
 
-function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
-  const { pending } = useFormStatus()
+type SubmitButtonProps = {
+  label: string
+  pendingLabel: string
+  pending: boolean
+}
 
+function SubmitButton({ label, pendingLabel, pending }: SubmitButtonProps) {
   return (
-    <button type="submit" disabled={pending} className={cyberButtonClass('primary', 'w-full')}>
-      {pending ? pendingLabel : label}
+    <button
+      type="submit"
+      aria-disabled={pending}
+      aria-busy={pending}
+      onClick={(event) => {
+        if (pending) event.preventDefault()
+      }}
+      className={cyberButtonClass('primary', 'relative w-full')}
+    >
+      <span className={pending ? 'invisible' : undefined}>{label}</span>
+      {pending ? (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span
+            aria-hidden
+            className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+          <span className="sr-only">{pendingLabel}</span>
+        </span>
+      ) : null}
     </button>
   )
 }
@@ -54,7 +85,20 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
   const t = dictionary.landing.cyber.modal
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [state, formAction] = useActionState(captureApplicationLead, initialState)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const formHeightRef = useRef(0)
+  const [closing, setClosing] = useState(false)
+  const [state, formAction, isPending] = useActionState(captureApplicationLead, initialState)
+
+  const requestClose = useCallback(() => setClosing(true), [])
+
+  // La salida se anima antes de desmontar; el timeout es la red de seguridad
+  // por si `animationend` no llega (animaciones desactivadas por el sistema).
+  useEffect(() => {
+    if (!closing) return
+    const timer = window.setTimeout(onClose, 240)
+    return () => window.clearTimeout(timer)
+  }, [closing, onClose])
 
   // Foco inicial + trampa de foco + Escape + bloqueo de scroll del body.
   useEffect(() => {
@@ -69,7 +113,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        requestClose()
         return
       }
 
@@ -103,7 +147,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }
-  }, [onClose])
+  }, [requestClose])
 
   // Éxito: cookie de tracking (mismo contrato que PhoneLeadCaptureForm) + eventos.
   useEffect(() => {
@@ -119,13 +163,35 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
     gtagEvent('academy_apply_submit', { form: 'landing_modal' })
   }, [state.success, state.phone])
 
+  // Congela el alto del formulario para que el estado de éxito no encoja el
+  // panel de golpe (A07). Se mide antes de pintar y se aplica al contenedor.
+  useLayoutEffect(() => {
+    if (!state.success && contentRef.current) {
+      formHeightRef.current = contentRef.current.offsetHeight
+    }
+  })
+
+  useLayoutEffect(() => {
+    if (state.success && contentRef.current && formHeightRef.current > 0) {
+      contentRef.current.style.minHeight = `${formHeightRef.current}px`
+    }
+  }, [state.success])
+
   const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) onClose()
+    if (event.target === event.currentTarget) requestClose()
+  }
+
+  const handlePanelAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return
+    if (closing) onClose()
   }
 
   return (
     <div
-      className="cyber-overlay-enter fixed inset-0 z-[80] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-6"
+      className={cn(
+        'fixed inset-0 z-[80] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-6',
+        closing ? 'cyber-overlay-exit' : 'cyber-overlay-enter',
+      )}
       onMouseDown={handleBackdropMouseDown}
     >
       <div
@@ -134,11 +200,15 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="cyber-modal-enter relative max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-cyber-border bg-cyber-surface p-5 shadow-2xl outline-none sm:rounded-3xl sm:p-7"
+        onAnimationEnd={handlePanelAnimationEnd}
+        className={cn(
+          'relative max-h-[92svh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-cyber-border bg-cyber-surface p-5 shadow-2xl outline-none sm:rounded-3xl sm:p-7',
+          closing ? 'cyber-dialog-exit' : 'cyber-dialog-enter',
+        )}
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={requestClose}
           aria-label={t.close}
           className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-cyber-muted transition-colors hover:text-cyber-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent"
         >
@@ -147,8 +217,12 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
           </span>
         </button>
 
+        <div
+          ref={contentRef}
+          className={state.success ? 'flex flex-col justify-center' : undefined}
+        >
         {state.success ? (
-          <div className="py-6 text-center">
+          <div className="cyber-panel-in py-6 text-center">
             <span
               aria-hidden
               className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-cyber-accent/40 bg-cyber-accent/10 text-2xl text-cyber-accent"
@@ -163,7 +237,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
             </p>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               className={cyberButtonClass('secondary', 'mt-8 w-full')}
             >
               {t.successClose}
@@ -182,7 +256,13 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-cyber-muted">{t.subtitle}</p>
 
-            <form action={formAction} className="mt-6 space-y-5">
+            <form
+              action={formAction}
+              onSubmit={(event) => {
+                if (isPending) event.preventDefault()
+              }}
+              className="mt-6 space-y-5"
+            >
               <AttributionFields />
 
               <div>
@@ -281,7 +361,11 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
                 </p>
               ) : null}
 
-              <SubmitButton label={t.submit} pendingLabel={t.pending} />
+              <SubmitButton
+                label={t.submit}
+                pendingLabel={t.pending}
+                pending={isPending}
+              />
 
               <p className="text-center text-[11px] leading-relaxed text-cyber-muted">
                 {t.privacy}
@@ -289,6 +373,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
             </form>
           </>
         )}
+        </div>
       </div>
     </div>
   )

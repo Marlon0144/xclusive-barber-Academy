@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import SafeImage from '@/components/landing/SafeImage'
+import { useTabIndicator } from '@/components/landing/useTabIndicator'
 import { cn } from '@/lib/utils'
 
 /**
@@ -16,6 +17,7 @@ export default function SkillTree() {
   const t = dictionary.landing.cyber.skillTree
   const columns = t.columns
   const [active, setActive] = useState(0)
+  const { listRef, indicator } = useTabIndicator()
 
   const activeColumn = columns[active] ?? columns[0]
   if (!activeColumn) return null
@@ -54,10 +56,21 @@ export default function SkillTree() {
         <p className="mt-4 max-w-xl text-base leading-relaxed text-cyber-muted">{t.subtitle}</p>
 
         <div
+          ref={listRef}
           role="tablist"
           aria-label={t.tabsAria}
-          className="cyber-scroll-x -mx-5 mt-9 flex gap-2 px-5 pb-1 sm:mx-0 sm:px-0"
+          className="cyber-scroll-x relative -mx-5 mt-9 flex gap-2 px-5 pb-1 sm:mx-0 sm:px-0"
         >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute left-0 top-0 h-11 w-[100px] origin-left rounded-full border border-cyber-accent/40 bg-cyber-accent/10 transition-[transform,opacity] duration-[var(--dur-3)] ease-[var(--curva-estandar)] motion-reduce:transition-none"
+            style={{
+              transform: indicator
+                ? `translateX(${indicator.left}px) scaleX(${indicator.width / 100})`
+                : 'translateX(0) scaleX(0)',
+              opacity: indicator ? 1 : 0,
+            }}
+          />
           {columns.map((column, index) => {
             const selected = index === active
             return (
@@ -72,9 +85,11 @@ export default function SkillTree() {
                 onClick={() => setActive(index)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+                  'relative z-10 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
                   selected
-                    ? 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
+                    ? indicator
+                      ? 'border-transparent bg-transparent text-cyber-accent'
+                      : 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
                     : 'border-cyber-border text-cyber-muted hover:border-cyber-border-strong hover:text-cyber-text',
                 )}
               >
@@ -88,11 +103,12 @@ export default function SkillTree() {
         </div>
 
         <div
+          key={activeColumn.id}
           role="tabpanel"
           id={`skill-panel-${activeColumn.id}`}
           aria-labelledby={`skill-tab-${activeColumn.id}`}
           tabIndex={0}
-          className="mt-6 grid gap-6 rounded-3xl border border-cyber-border bg-cyber-bg p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:items-stretch"
+          className="cyber-panel-in mt-6 grid gap-6 rounded-3xl border border-cyber-border bg-cyber-bg p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:items-stretch"
         >
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-3">

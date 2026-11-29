@@ -1,5 +1,5 @@
 # PROJECT_CONTEXT.md
-> **Última actualización:** 2026-11-29 — SRS003 implementado: landing Cyber-Editorial + modal de aplicación directa (`captureApplicationLead`) + polish de UI (tipografía, radios, decoración)
+> **Última actualización:** 2026-11-29 — SRS003 implementado: landing Cyber-Editorial + modal de aplicación directa (`captureApplicationLead`) + polish de UI (tipografía, radios, decoración) + sistema de motion (fases 0–2)
 
 ## 1. Project Identity
 **Nombre:** Xclusive Barber Academy (LMS)
@@ -184,6 +184,57 @@ Cyber-Editorial sin rediseñar (solo consolidación y graduación).
 (`FeaturesSection`, `PricingSection`, `InstructorSection`, etc.) conviven con la
 paleta cyber; el header global usa paleta gold/green sobre la landing esmeralda
 (fricción de identidad pendiente de decisión de marca).
+
+### ✅ Sistema de motion — fases 0–2 (2026-11-29)
+
+**Objetivo:** dotar a la landing de movimiento con propósito siguiendo las skills
+`auditoria-de-movimiento` / `sistema-de-movimiento` / `transiciones-y-datos-en-movimiento`,
+sin librería de animación (CSS + `requestAnimationFrame` / Web Animations API).
+
+**Fase 0 (cimientos):** tokens `--dur-1..5` (100/150/200/300/400 ms), curvas
+`--curva-estandar/entrar/salir/enfasis`, distancias `--dist-1..3` (4/8/16 px),
+`--escala-presion: 0.97` en `globals.css`. Bloque `prefers-reduced-motion` que
+colapsa distancias y conserva solo fundidos/color.
+
+**Fase 1 (P0):**
+- **Header** (`HeaderWrapper`): reveal por dirección de scroll (rAF + listener
+  pasivo) en lugar del reveal único; siempre visible en `pointer: coarse`,
+  reduced motion, `focus-within` y al volver arriba.
+- **Modal** (`ApplicationModal`): bottom sheet en móvil / centrado en desktop;
+  salida animada con estado `closing` + fallback por timeout + `animationend`;
+  submit con spinner en el mismo lugar (`aria-disabled`, sin `disabled`) y
+  `min-height` reservada para que el éxito no encoja el panel (A07).
+- **Botones** (`lib/landing/ui.ts` BASE): `transition-[color,background-color,border-color,scale]`,
+  `active:scale-[var(--escala-presion)]`, `active:duration-[var(--dur-1)]`.
+
+**Fase 2 (P1):**
+- **ROI** (`RoiCalculator`): `tabular-nums`, track con progreso `--range-progress`,
+  `aria-live` `sr-only` **solo al commit** (pointerup/keyup/blur). Desviación
+  razonada: los montos *no* cuentan porque se actualizan >1 vez/segundo al arrastrar.
+- **Tabs** (`SkillTree`, `FounderTimeline`): indicador `translateX + scaleX` medido
+  con `useTabIndicator` (ResizeObserver + fonts.ready); panel con `key` + `cyber-panel-in`.
+- **Quiz** (`StarterQuiz`): barra con `scaleX`/`origin-left`; pregunta/resultado
+  con `cyber-panel-in` / `cyber-result-in`.
+- **Before/After** (`BeforeAfterSlider`): `--pos` por ref en `pointermove` (sin
+  re-render por frame), handle por `transform`, hint único `cyber-slider-hint`
+  con IntersectionObserver.
+- **Tarjetas/press** (`MentoringAgenda`, `ProgramSelector`, `BentoGrid`): press/hover
+  con tokens; detalle de modalidad con `cyber-panel-in`.
+- **Hero CTA** (`HeroSection`): flecha `↓` con micro-deslizamiento en hover.
+
+**Verificado:** `npx tsc --noEmit` limpio, `npm run lint` limpio (se corrigió un
+`setState` síncrono en efecto del header), `npm run build` OK (39 rutas). Dev
+server sirve `/` y `/en` con 200. `@media (hover:hover)` y los `var()` de
+duración/curva compilados correctamente en el CSS de salida.
+
+**Fase 3 pendiente** (se pospone hasta probar 0–2): entrada one-time del hero,
+barrido de descubrimiento del before/after (ya tiene hint), índice de sección/
+hairline de scroll, chip "Online" (requiere copy/i18n), reveal del cierre, sticky
+CTA móvil y View Transition ES/EN.
+
+**Deuda nueva:** el servidor de producción (`next start`) lanza `MODULE_NOT_FOUND`
+para `.next/server/vendor-chunks/next.js` (build obsoleto/caché); `next dev` y el
+build funcionan. Requiere limpiar `.next` y revisar el cache de `node_modules`.
 
 ### ✅ Especificación i18n (ES/EN) — SRS + desglose + migración (2026-11-16)
 

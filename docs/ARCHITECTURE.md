@@ -347,6 +347,33 @@ Mono counters/ornaments (`01`, day cells `LUN`, the `↔` glyph) stay at
 
 Shared CTA styles live in `lib/landing/ui.ts` (`cyberButtonClass` + variants).
 
+**Landing motion system** (implemented 2026-11-29, CSS-only + `requestAnimationFrame`,
+no animation library). Tokens in `globals.css` under `--dur-*` / `--curva-*` /
+`--dist-*`. Rules: animate `transform`/`opacity`/`color` only (never layout
+properties), respect `prefers-reduced-motion` from the start, and use
+`@media (hover:hover)` for hover-only reveals.
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--dur-1` | 100 ms | Press feedback (`active`) |
+| `--dur-2` | 150 ms | Hover, chips, menu exit |
+| `--dur-3` | 200 ms | Tabs, tooltips, modal exit |
+| `--dur-4` | 300 ms | Modal/sheet enter |
+| `--dur-5` | 400 ms | View change |
+| `--curva-estandar` | `cubic-bezier(0.3,0,0.2,1)` | Default |
+| `--curva-entrar` | `cubic-bezier(0,0,0.2,1)` | Entrances |
+| `--curva-salir` | `cubic-bezier(0.4,0,1,1)` | Exits |
+| `--curva-enfasis` | `cubic-bezier(0.3,1.3,0.5,1)` | Overshoot emphasis |
+| `--dist-1/2/3` | 4 / 8 / 16 px | Menu / list / panel distance |
+| `--escala-presion` | `0.97` | Active press scale |
+
+Reusable keyframes/utilities: `cyberFadeIn/Out`, `cyberSheetIn/Out`,
+`cyberModalIn/Out` (split into `cyberDialog/Overlay` enter/exit for the
+animated close), `cyberPanelIn`, `cyberResultIn`, `cyberSliderHint`,
+`cyberRingOnce` (live dot → one-shot ring), `--range-progress` (slider fill
+track). The `prefers-reduced-motion` block collapses distances to 0 and
+replaces transform animations with `cyberFadeIn`, keeping color/opacity.
+
 ### Component library
 
 The UI kit follows the Shadcn/UI pattern (Radix primitives + CVA

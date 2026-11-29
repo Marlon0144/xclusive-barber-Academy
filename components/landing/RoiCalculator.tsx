@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import { interpolate } from '@/lib/i18n/dictionaries'
 import { ROI_CONFIG, calculateRoi, formatAud } from '@/lib/landing/roi'
@@ -15,6 +15,8 @@ type RangeFieldProps = {
   max: number
   step?: number
   onChange: (value: number) => void
+  /** Se dispara al soltar o al terminar de teclear: anuncio único, no por tick. */
+  onCommit: () => void
 }
 
 function RangeField({
@@ -26,14 +28,17 @@ function RangeField({
   max,
   step = 1,
   onChange,
+  onCommit,
 }: RangeFieldProps) {
+  const progress = max === min ? 0 : ((value - min) / (max - min)) * 100
+
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
         <label htmlFor={id} className="text-sm font-medium text-cyber-text">
           {label}
         </label>
-        <output htmlFor={id} className="font-mono text-sm text-cyber-accent">
+        <output htmlFor={id} className="font-mono text-sm tabular-nums text-cyber-accent">
           {valueText}
         </output>
       </div>
@@ -50,6 +55,10 @@ function RangeField({
         aria-valuenow={value}
         aria-valuetext={valueText}
         onChange={(event) => onChange(Number(event.target.value))}
+        onPointerUp={onCommit}
+        onKeyUp={onCommit}
+        onBlur={onCommit}
+        style={{ '--range-progress': `${progress}%` } as CSSProperties}
         className="cyber-range mt-2 w-full"
       />
     </div>
@@ -69,6 +78,7 @@ export default function RoiCalculator() {
   const [cutsPerDay, setCutsPerDay] = useState<number>(ROI_CONFIG.defaultCutsPerDay)
   const [daysPerWeek, setDaysPerWeek] = useState<number>(ROI_CONFIG.defaultDaysPerWeek)
   const [pricePerCut, setPricePerCut] = useState<number>(ROI_CONFIG.defaultPricePerCutAUD)
+  const [announcement, setAnnouncement] = useState('')
 
   const result = useMemo(
     () => calculateRoi({ cutsPerDay, daysPerWeek, pricePerCutAUD: pricePerCut }),
@@ -79,6 +89,13 @@ export default function RoiCalculator() {
     result.paybackWeeks === null
       ? t.paybackUnavailable
       : interpolate(t.paybackValue, { weeks: result.paybackWeeks })
+
+  // Un solo anuncio al soltar el slider: nunca un `aria-live` por tick (A11).
+  const commitAnnouncement = () => {
+    setAnnouncement(
+      `${t.weeklyLabel}: ${formatAud(result.weeklyIncomeAUD, language)}. ${t.annualLabel}: ${formatAud(result.annualIncomeAUD, language)}. ${t.paybackLabel}: ${paybackText}`,
+    )
+  }
 
   return (
     <section
@@ -105,6 +122,7 @@ export default function RoiCalculator() {
                 min={ROI_CONFIG.minCutsPerDay}
                 max={ROI_CONFIG.maxCutsPerDay}
                 onChange={setCutsPerDay}
+                onCommit={commitAnnouncement}
               />
               <div className="h-px w-full bg-cyber-border" aria-hidden />
               <RangeField
@@ -115,6 +133,7 @@ export default function RoiCalculator() {
                 min={ROI_CONFIG.minDaysPerWeek}
                 max={ROI_CONFIG.maxDaysPerWeek}
                 onChange={setDaysPerWeek}
+                onCommit={commitAnnouncement}
               />
               <div className="h-px w-full bg-cyber-border" aria-hidden />
               <RangeField
@@ -125,21 +144,18 @@ export default function RoiCalculator() {
                 min={ROI_CONFIG.minPricePerCutAUD}
                 max={ROI_CONFIG.maxPricePerCutAUD}
                 onChange={setPricePerCut}
+                onCommit={commitAnnouncement}
               />
             </div>
           </div>
 
-          <div
-            aria-live="polite"
-            aria-atomic="true"
-            className="flex flex-col justify-between rounded-3xl border border-cyber-accent/30 bg-cyber-surface-elevated p-5 sm:p-8"
-          >
+          <div className="flex flex-col justify-between rounded-3xl border border-cyber-accent/30 bg-cyber-surface-elevated p-5 sm:p-8">
             <div className="space-y-6">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                   {t.weeklyLabel}
                 </p>
-                <p className="mt-2 text-[clamp(2rem,5vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-cyber-text">
+                <p className="mt-2 text-[clamp(2rem,5vw,3rem)] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-cyber-text">
                   {formatAud(result.weeklyIncomeAUD, language)}
                 </p>
               </div>
@@ -149,7 +165,7 @@ export default function RoiCalculator() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                     {t.annualLabel}
                   </p>
-                  <p className="mt-2 text-xl font-bold text-cyber-text">
+                  <p className="mt-2 text-xl font-bold tabular-nums text-cyber-text">
                     {formatAud(result.annualIncomeAUD, language)}
                   </p>
                 </div>
@@ -157,7 +173,7 @@ export default function RoiCalculator() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                     {t.paybackLabel}
                   </p>
-                  <p className="mt-2 text-xl font-bold text-cyber-accent">{paybackText}</p>
+                  <p className="mt-2 text-xl font-bold tabular-nums text-cyber-accent">{paybackText}</p>
                 </div>
               </div>
             </div>
@@ -170,6 +186,10 @@ export default function RoiCalculator() {
             </div>
           </div>
         </div>
+
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </p>
       </div>
     </section>
   )

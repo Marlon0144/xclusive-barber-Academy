@@ -63,7 +63,7 @@ export default function ProgramSelector() {
                 aria-pressed={selected}
                 onClick={() => setModality(option)}
                 className={cn(
-                  'min-h-11 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+                  'min-h-11 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.14em] transition-[color,border-color,background-color,scale] duration-[var(--dur-2)] ease-[var(--curva-estandar)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
                   selected
                     ? 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
                     : 'border-cyber-border text-cyber-muted hover:border-cyber-border-strong hover:text-cyber-text',
@@ -74,9 +74,11 @@ export default function ProgramSelector() {
             )
           })}
         </div>
-        <p className="mt-3 text-sm text-cyber-muted" aria-live="polite">
-          {activeModality.detail}
-        </p>
+        <div className="mt-3" aria-live="polite">
+          <p key={modality} className="cyber-panel-in text-sm text-cyber-muted">
+            {activeModality.detail}
+          </p>
+        </div>
 
         <ApplicationCta program="profesional" className="mt-5 w-full">
           {t.cta}

@@ -44,7 +44,12 @@ export default async function HeroSection() {
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href="#programas" className={cyberButtonClass('primary')}>
                   {t.primaryCta}
-                  <span aria-hidden>↓</span>
+                  <span
+                    aria-hidden
+                    className="transition-transform duration-[var(--dur-2)] ease-[var(--curva-estandar)] group-hover:translate-y-0.5 motion-reduce:translate-y-0"
+                  >
+                    ↓
+                  </span>
                 </a>
                 <ApplicationCta variant="secondary">{t.secondaryCta}</ApplicationCta>
               </div>
