@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 export type CyberButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 const BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-bg disabled:pointer-events-none disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-bg disabled:pointer-events-none disabled:opacity-60'
 
 const VARIANTS: Record<CyberButtonVariant, string> = {
   primary:

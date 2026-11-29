@@ -43,12 +43,15 @@ export default function FounderTimeline() {
   return (
     <section
       id="historia"
-      className="cyber-anchor border-t border-cyber-border bg-cyber-surface py-20 sm:py-28"
+      className="cyber-anchor border-t border-cyber-border bg-cyber-surface py-16 sm:py-24"
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-accent">
-          {t.eyebrow}
-        </p>
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="h-px w-10 bg-cyber-accent" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-muted">
+            {t.eyebrow}
+          </p>
+        </div>
         <h2 className="mt-4 max-w-2xl text-[clamp(1.75rem,4.4vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-cyber-text">
           {t.title}
         </h2>
@@ -89,7 +92,7 @@ export default function FounderTimeline() {
                     onClick={() => setActive(index)}
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
                     className={cn(
-                      'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+                      'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
                       selected
                         ? 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
                         : 'border-cyber-border text-cyber-muted hover:border-cyber-border-strong hover:text-cyber-text',
@@ -108,7 +111,7 @@ export default function FounderTimeline() {
               tabIndex={0}
               className="mt-4 flex-1 rounded-3xl border border-cyber-border bg-cyber-bg p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent sm:p-7"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyber-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-accent">
                 {activePhase.kicker}
               </p>
               <h3 className="mt-3 text-2xl font-extrabold tracking-[-0.02em] text-cyber-text">

@@ -83,7 +83,7 @@ export default function RoiCalculator() {
   return (
     <section
       id="calculadora"
-      className="cyber-anchor border-t border-cyber-border bg-cyber-bg py-20 sm:py-28"
+      className="cyber-anchor border-t border-cyber-border bg-cyber-bg py-16 sm:py-24"
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12">
         <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-accent">
@@ -136,7 +136,7 @@ export default function RoiCalculator() {
           >
             <div className="space-y-6">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                   {t.weeklyLabel}
                 </p>
                 <p className="mt-2 text-[clamp(2rem,5vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-cyber-text">
@@ -146,7 +146,7 @@ export default function RoiCalculator() {
 
               <div className="grid gap-4 border-t border-cyber-border pt-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                     {t.annualLabel}
                   </p>
                   <p className="mt-2 text-xl font-bold text-cyber-text">
@@ -154,7 +154,7 @@ export default function RoiCalculator() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                     {t.paybackLabel}
                   </p>
                   <p className="mt-2 text-xl font-bold text-cyber-accent">{paybackText}</p>

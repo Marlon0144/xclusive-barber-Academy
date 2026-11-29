@@ -17,14 +17,14 @@ export default function MentoringAgenda() {
 
   return (
     <div className="flex h-full flex-col">
-      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
         {t.badge}
       </span>
 
       <h3 className="mt-4 text-xl font-extrabold tracking-[-0.02em] text-cyber-text">{t.title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-cyber-muted">{t.description}</p>
 
-      <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+      <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
         {t.agendaLabel}
       </p>
       <ul className="mt-2 grid grid-cols-2 gap-2">
@@ -46,11 +46,11 @@ export default function MentoringAgenda() {
               >
                 <span className="flex items-baseline gap-1.5">
                   <span className="font-mono text-[10px] tracking-[0.08em]">{t.days[slot.day]}</span>
-                  <span className="text-xs font-semibold">{slot.time}</span>
+                  <span className="text-sm font-semibold">{slot.time}</span>
                 </span>
                 <span
                   className={cn(
-                    'text-[9px] font-semibold uppercase tracking-[0.14em]',
+                    'text-[11px] font-semibold uppercase tracking-[0.14em]',
                     available ? 'text-cyber-accent' : 'text-cyber-muted/60',
                   )}
                 >

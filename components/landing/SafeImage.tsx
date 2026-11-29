@@ -36,7 +36,7 @@ export default function SafeImage({
           fallbackClassName,
         )}
       >
-        <span className="px-4 text-center text-[10px] font-semibold uppercase tracking-[0.32em] text-cyber-muted">
+        <span className="px-4 text-center text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-muted">
           Xclusive
         </span>
       </div>

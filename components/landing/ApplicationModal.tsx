@@ -186,7 +186,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
               <AttributionFields />
 
               <div>
-                <label htmlFor="application-name" className="text-xs font-semibold uppercase tracking-[0.16em] text-cyber-muted">
+                <label htmlFor="application-name" className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyber-muted">
                   {t.nameLabel}
                 </label>
                 <input
@@ -203,7 +203,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
               </div>
 
               <div>
-                <label htmlFor="application-phone" className="text-xs font-semibold uppercase tracking-[0.16em] text-cyber-muted">
+                <label htmlFor="application-phone" className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyber-muted">
                   {t.phoneLabel}
                 </label>
                 <input
@@ -221,7 +221,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
               </div>
 
               <div>
-                <label htmlFor="application-program" className="text-xs font-semibold uppercase tracking-[0.16em] text-cyber-muted">
+                <label htmlFor="application-program" className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyber-muted">
                   {t.programLabel}
                 </label>
                 <select
@@ -243,7 +243,7 @@ export default function ApplicationModal({ onClose, defaultProgram }: Applicatio
               </div>
 
               <fieldset>
-                <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-cyber-muted">
+                <legend className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyber-muted">
                   {t.experienceLabel}
                 </legend>
                 <div className="mt-2 grid grid-cols-2 gap-2">

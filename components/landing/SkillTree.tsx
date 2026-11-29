@@ -39,12 +39,15 @@ export default function SkillTree() {
   return (
     <section
       id="metodo"
-      className="cyber-anchor border-t border-cyber-border bg-cyber-surface py-20 sm:py-28"
+      className="cyber-anchor border-t border-cyber-border bg-cyber-surface py-16 sm:py-24"
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-accent">
-          {t.eyebrow}
-        </p>
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="h-px w-10 bg-cyber-accent" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-muted">
+            {t.eyebrow}
+          </p>
+        </div>
         <h2 className="mt-4 max-w-2xl text-[clamp(1.75rem,4.4vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-cyber-text">
           {t.title}
         </h2>
@@ -93,10 +96,10 @@ export default function SkillTree() {
         >
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyber-muted">
                 {t.levelLabel}
               </span>
-              <span className="rounded-full border border-cyber-accent/40 bg-cyber-accent/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyber-accent">
+              <span className="rounded-full border border-cyber-accent/40 bg-cyber-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-accent">
                 {activeColumn.level}
               </span>
             </div>

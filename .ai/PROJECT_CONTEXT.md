@@ -1,5 +1,5 @@
 # PROJECT_CONTEXT.md
-> **Última actualización:** 2026-11-29 — SRS003 implementado: landing Cyber-Editorial + modal de aplicación directa (`captureApplicationLead`)
+> **Última actualización:** 2026-11-29 — SRS003 implementado: landing Cyber-Editorial + modal de aplicación directa (`captureApplicationLead`) + polish de UI (tipografía, radios, decoración)
 
 ## 1. Project Identity
 **Nombre:** Xclusive Barber Academy (LMS)
@@ -151,6 +151,39 @@ ya escribe en `crm_lead_answers` (`starter|profesional|elite|business`,
 **Pendiente:** migrar el dashboard a los tokens nuevos (iteración I2) y
 retirar las secciones legacy de la landing cuando `SiteFooter` y
 `MobileStickyCta` dejen de leer `dictionary.landing.pricing.plans`.
+
+### ✅ Polish de UI — consolidación tipográfica, radios y decoración (2026-11-29)
+
+**Objetivo:** aplicar correcciones de diagnóstico de UI genérica a la landing
+Cyber-Editorial sin rediseñar (solo consolidación y graduación).
+
+**Aplicado:**
+- **Tipografía (G07):** eliminados `text-[9px]`/`text-[10px]` del texto de
+  lectura en 11 componentes (`RoiCalculator`, `ProgramSelector`, `MentoringAgenda`,
+  `BeforeAfterSlider`, `StarterQuiz`, `SkillTree`, `FounderTimeline`, `BentoGrid`,
+  `LiveStatusBadge`, `SafeImage`, `ApplicationModal`). `text-xs` de los labels
+  del modal → `text-[11px]`; el label de estado de agenda → `text-sm`. Escala
+  consolidada a 5 pasos (11 · 14 · 16 · sub-heading · heading fluid). Los
+  contadores mono (`01`, días `LUN`, glifo `↔`) permanecen en `text-[10px]`.
+- **Radios (G05):** `lib/landing/ui.ts` `BASE` → `rounded-xl` (botones/CTAs).
+  Quedan graduados: `full` (píldoras) · `3xl` (contenedores) · `2xl` (media
+  anidado) · `xl` (botones/inputs).
+- **Decoración (G10):** eliminado el `cyber-glow-silver` del hero (quedó solo
+  el esmeralda) y el glow del `FinalCtaCyber`. Clase `.cyber-glow-silver`
+  removida de `globals.css`.
+- **Espaciado (G11):** gaps del hero normalizados a múltiplos de 4
+  (`gap-14`→`gap-12`, `gap-10`→`gap-8`, `gap-5`→`gap-4`).
+- **Ritmo (G11/G08):** secciones medias `py-20 sm:py-28` → `py-16 sm:py-24`;
+  `FinalCtaCyber` → `py-24 sm:py-32`. El eyebrow esmeralda se rompió en
+  `SkillTree` y `FounderTimeline` (regla + texto muted) para evitar el patrón
+  mecanizado en las 6 secciones.
+
+**Impacto:** solo clases Tailwind + `<div>` de opener. `tsc --noEmit` limpio.
+
+**Deuda detectada (no tocada):** 9 componentes legacy gold no montados
+(`FeaturesSection`, `PricingSection`, `InstructorSection`, etc.) conviven con la
+paleta cyber; el header global usa paleta gold/green sobre la landing esmeralda
+(fricción de identidad pendiente de decisión de marca).
 
 ### ✅ Especificación i18n (ES/EN) — SRS + desglose + migración (2026-11-16)
 

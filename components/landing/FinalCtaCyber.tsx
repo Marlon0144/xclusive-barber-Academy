@@ -7,12 +7,7 @@ export default async function FinalCtaCyber() {
   const t = (await getServerDictionary()).landing.cyber.finalCta
 
   return (
-    <section className="relative isolate overflow-hidden border-t border-cyber-border bg-cyber-bg py-20 sm:py-28">
-      <div
-        aria-hidden
-        className="cyber-glow pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full"
-      />
-
+    <section className="relative isolate overflow-hidden border-t border-cyber-border bg-cyber-bg py-24 sm:py-32">
       <div className="relative mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
         <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-accent">
           {t.eyebrow}

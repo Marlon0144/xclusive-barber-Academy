@@ -20,16 +20,12 @@ export default async function HeroSection() {
         aria-hidden
         className="cyber-glow pointer-events-none absolute -right-[22%] -top-48 h-[38rem] w-[38rem] rounded-full"
       />
-      <div
-        aria-hidden
-        className="cyber-glow-silver pointer-events-none absolute -left-40 top-1/3 h-[26rem] w-[26rem] rounded-full"
-      />
 
-      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col justify-between gap-14 px-5 pb-10 pt-28 sm:px-8 sm:pb-14 lg:px-12">
-        <div className="flex flex-col gap-10">
+      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col justify-between gap-12 px-5 pb-10 pt-28 sm:px-8 sm:pb-14 lg:px-12">
+        <div className="flex flex-col gap-8">
           <LiveStatusBadge />
 
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-end lg:gap-14">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-end lg:gap-12">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-cyber-muted">
                 {t.eyebrow}
@@ -56,7 +52,7 @@ export default async function HeroSection() {
           </div>
         </div>
 
-        <div className="grid gap-5 border-t border-cyber-border pt-7 sm:grid-cols-3 sm:gap-6">
+        <div className="grid gap-4 border-t border-cyber-border pt-7 sm:grid-cols-3 sm:gap-6">
           {proofPoints.map((point, index) => (
             <div key={point} className="flex items-baseline gap-3">
               <span aria-hidden className="font-mono text-[11px] tracking-[0.2em] text-cyber-accent">

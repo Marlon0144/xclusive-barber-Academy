@@ -70,7 +70,7 @@ export default function BeforeAfterSlider() {
 
   return (
     <div className="flex h-full flex-col">
-      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
         {t.badge}
       </span>
 
@@ -85,7 +85,7 @@ export default function BeforeAfterSlider() {
             aria-pressed={index === pair}
             onClick={() => setPair(index)}
             className={cn(
-              'min-h-11 rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
+              'min-h-11 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyber-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-surface',
               index === pair
                 ? 'border-cyber-accent bg-cyber-accent/10 text-cyber-accent'
                 : 'border-cyber-border text-cyber-muted hover:text-cyber-text',
@@ -136,10 +136,10 @@ export default function BeforeAfterSlider() {
           />
         </div>
 
-        <span className="absolute left-3 top-3 rounded-full bg-cyber-bg/80 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-cyber-text">
+        <span className="absolute left-3 top-3 rounded-full bg-cyber-bg/80 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyber-text">
           {t.after}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-cyber-bg/80 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-cyber-text">
+        <span className="absolute right-3 top-3 rounded-full bg-cyber-bg/80 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyber-text">
           {t.before}
         </span>
 

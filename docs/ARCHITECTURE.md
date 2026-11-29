@@ -314,6 +314,39 @@ These optimizations follow Vercel React Best Practices:
 | Body | Poppins | 400 (Regular) | Paragraphs, labels |
 | All weights | Poppins | 300-900 | Various UI elements |
 
+### Landing Cyber-Editorial layer (PRD003 / SRS003)
+
+The public landing (`app/page.tsx`) uses an isolated design layer defined in
+`globals.css` under the `--cyber-*` tokens (onyx background, emerald accent,
+silver-CTA). The gold tokens above remain untouched for `/dashboard`, `/login`,
+`/apply` and `/qualify`.
+
+**Landing typography scale** — consolidated to 5 steps (consolidation of
+2026-11-29 reduced 9 mixed micro-sizes to a disciplined ladder):
+
+| Step | Tailwind | Usage |
+|------|----------|-------|
+| Label | `text-[11px]` | Section eyebrows, badges, data labels, kickers, disclaimers |
+| Body-small | `text-sm` (14px) | Descriptions, proof points, bullets, hints |
+| Body | `text-base` (16px) | Lead paragraphs, section subtitles, quiz question |
+| Sub-heading | `text-2xl`/`text-3xl` | Card titles, tab panels |
+| Heading | `text-[clamp(...)]` | `h1`/`h2` fluid, ExtraBold |
+
+Mono counters/ornaments (`01`, day cells `LUN`, the `↔` glyph) stay at
+`font-mono text-[10px]` — they are decorative, not reading text.
+
+**Landing radius scale** — graduated by element size (consolidation of
+2026-11-29):
+
+| Radius | Class | Usage |
+|--------|-------|-------|
+| 12px | `rounded-xl` | Buttons/CTAs and form inputs |
+| 16px | `rounded-2xl` | Nested media inside panels |
+| 24px | `rounded-3xl` | Cards, panels, modal container (editorial signature) |
+| Pill | `rounded-full` | Badges, chips, segmented tabs, status, dots |
+
+Shared CTA styles live in `lib/landing/ui.ts` (`cyberButtonClass` + variants).
+
 ### Component library
 
 The UI kit follows the Shadcn/UI pattern (Radix primitives + CVA

@@ -263,15 +263,6 @@ h1, h2, h3, h4, h5, h6 {
   );
 }
 
-.cyber-glow-silver {
-  background-image: radial-gradient(
-    closest-side,
-    rgba(228, 228, 231, 0.12) 0%,
-    rgba(228, 228, 231, 0.04) 55%,
-    rgba(8, 9, 10, 0) 100%
-  );
-}
-
 /* Thin horizontal rule used by the editorial section headers. */
 .cyber-hairline {
   background-image: linear-gradient(

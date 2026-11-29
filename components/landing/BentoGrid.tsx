@@ -20,7 +20,7 @@ export default async function BentoGrid() {
   return (
     <section
       id="programas"
-      className="cyber-anchor border-t border-cyber-border bg-cyber-bg py-20 sm:py-28"
+      className="cyber-anchor border-t border-cyber-border bg-cyber-bg py-16 sm:py-24"
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12">
         <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-cyber-accent">
@@ -49,7 +49,7 @@ export default async function BentoGrid() {
           </div>
 
           <div className={card}>
-            <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+            <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
               {t.workshop.badge}
             </span>
 

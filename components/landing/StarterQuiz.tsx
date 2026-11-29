@@ -30,7 +30,7 @@ export default function StarterQuiz() {
 
   return (
     <div className="flex h-full flex-col">
-      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+      <span className="w-fit rounded-full border border-cyber-border bg-cyber-surface-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
         {t.badge}
       </span>
 
@@ -48,7 +48,7 @@ export default function StarterQuiz() {
       <div aria-live="polite" aria-atomic="true" className="mt-5 flex flex-1 flex-col">
         {!isComplete && question ? (
           <>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
               {interpolate(t.questionLabel, {
                 current: answers.length + 1,
                 total: STARTER_QUIZ_QUESTION_COUNT,

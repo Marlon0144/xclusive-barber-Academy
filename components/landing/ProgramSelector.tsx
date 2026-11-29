@@ -19,7 +19,7 @@ export default function ProgramSelector() {
 
   return (
     <div className="flex h-full flex-col">
-      <span className="w-fit rounded-full border border-cyber-accent/40 bg-cyber-accent/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-accent">
+      <span className="w-fit rounded-full border border-cyber-accent/40 bg-cyber-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-accent">
         {t.badge}
       </span>
 
@@ -30,19 +30,19 @@ export default function ProgramSelector() {
 
       <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-cyber-border py-4">
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
             {t.durationLabel}
           </dt>
           <dd className="mt-1 text-sm font-semibold text-cyber-text">{t.durationValue}</dd>
         </div>
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
             {t.practiceLabel}
           </dt>
           <dd className="mt-1 text-sm font-semibold text-cyber-accent">{t.practiceValue}</dd>
         </div>
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
+          <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-muted">
             {t.theoryLabel}
           </dt>
           <dd className="mt-1 text-sm font-semibold text-cyber-text">{t.theoryValue}</dd>
@@ -50,7 +50,7 @@ export default function ProgramSelector() {
       </dl>
 
       <div className="mt-auto pt-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyber-muted">
           {t.modalityLabel}
         </p>
         <div role="group" aria-label={t.modalityLabel} className="mt-2 grid grid-cols-2 gap-2">
@@ -74,7 +74,7 @@ export default function ProgramSelector() {
             )
           })}
         </div>
-        <p className="mt-3 text-xs text-cyber-muted" aria-live="polite">
+        <p className="mt-3 text-sm text-cyber-muted" aria-live="polite">
           {activeModality.detail}
         </p>
 

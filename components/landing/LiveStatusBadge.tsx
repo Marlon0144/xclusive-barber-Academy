@@ -10,7 +10,7 @@ export default async function LiveStatusBadge() {
   const t = (await getServerDictionary()).landing.cyber.liveStatus
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-cyber-border bg-cyber-surface/80 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-cyber-muted backdrop-blur">
+    <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-cyber-border bg-cyber-surface/80 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-cyber-muted backdrop-blur">
       <span className="inline-flex items-center gap-2 text-cyber-accent">
         <span aria-hidden className="cyber-live-dot h-1.5 w-1.5 rounded-full bg-cyber-accent" />
         <span className="font-semibold tracking-[0.24em]">{t.live}</span>
